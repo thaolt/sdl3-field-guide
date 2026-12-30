@@ -19,8 +19,13 @@ portable-make/
     main.c
     app.c
     app.h
+    palette_model.c
+    palette_model.h
+  tests/
+    test_palette_model.c
   build/                   generated files, never commit
     <platform>/<arch>/<config>/
+    tests/test-palette-model
 ```
 
 `Makefile` chooses a platform file. That file sets the compiler, SDL3 flags,
@@ -41,9 +46,9 @@ make -j8 run
 
 The default selection is `PLATFORM=linux`, the host architecture reported by
 `uname -m`, and `CONFIG=debug`. The executable is under
-`build/linux/<arch>/debug/`.
-Use `make clean` with the same platform/architecture/configuration values to
-remove just that build.
+`build/linux/<arch>/debug/`. Use `make clean` with the same
+platform/architecture/configuration values to remove that build and the host
+model-test binary.
 
 ## Select another toolchain
 
@@ -97,11 +102,15 @@ port. `emcc --use-port=sdl3` replaces host `pkg-config` flags for this target.
 
 ## Inspect and extend
 
+- Run `make test-model` to test the color-cycle model with the host C compiler;
+  it does not open an SDL window or need SDL3 at link time.
 - `make -n PLATFORM=windows ...` prints commands without running them.
 - `make PLATFORM=linux info` prints the selected compiler and output paths.
 - `make PLATFORM=linux CONFIG=release` uses a separate release output tree.
 - `SOURCES` is a normal Make variable; add another `src/*.c` file and the
   wildcard, object, and dependency lists update together.
+- `app.c` uses the SDL-free `palette_model.c` module; its small test checks the
+  initial color, advancing, and wrapping back to the first color.
 - `PKG_CONFIG` must describe the target SDL3 when cross-compiling. Never reuse
   host SDL3 flags for another operating system.
 - Make does not track compiler flags or SDK versions. If those change while

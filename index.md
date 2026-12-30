@@ -38,26 +38,31 @@ its own compiler and package.
   </div>
   <div class="stem"></div>
   <div class="targets">
-    <div>Linux<small>ELF program</small></div>
-    <div>Windows<small>EXE + DLLs</small></div>
+    <div>Linux<small>ELF executable</small></div>
+    <div>Windows<small>executable + runtime DLLs</small></div>
     <div>macOS<small>.app bundle</small></div>
-    <div>Android<small>APK / AAB</small></div>
+    <div>Android<small>APK / App Bundle</small></div>
     <div>iOS<small>signed app</small></div>
-    <div>Web<small>HTML + JS + Wasm</small></div>
+    <div>Web<small>HTML + JavaScript + Wasm</small></div>
   </div>
 </div>
 
 One source tree does not mean one binary. Keep platform startup and packaging
 at the edges; don't scatter operating-system checks through every C file.
 
-| Target | Build tools | Release artifact | Check before shipping |
+| Target | Build tools | What users receive | Check before shipping |
 | --- | --- | --- | --- |
-| Linux | GCC or Clang, GNU Make | executable + SDL3 runtime | launch on a clean supported system |
-| Windows | MinGW-w64, GNU Make | `.exe` + matching DLLs | run on native Windows without developer tools |
+| Linux | GCC or Clang, GNU Make | ELF executable + SDL3 runtime | launch on a clean supported system |
+| Windows | MinGW-w64, GNU Make | Windows executable + matching runtime DLLs | run on native Windows without developer tools |
 | macOS | Apple Clang, GNU Make (`gmake`) | signed `.app` or disk image | inspect linked libraries and signing |
-| Android | Android NDK, JDK, Gradle | APK / AAB with native libraries per ABI | install and test on a device |
+| Android | Android NDK, JDK, Gradle | APK / AAB (Android App Bundle) | install and test on a device |
 | iOS | Xcode SDK, `xcrun`, GNU Make | simulator app or signed device app | distinguish simulator from device signing |
 | Web | Emscripten SDK | HTML + JavaScript + WebAssembly | serve over HTTP(S) and test browser storage |
+
+ELF stands for **Executable and Linkable Format**, the file format used by
+Linux programs. A Windows DLL is a shared library loaded at runtime. An APK is
+an Android install package; an AAB (Android App Bundle) is the publishing
+package from which Google Play creates device-specific APKs.
 
 ## What you will learn
 
@@ -68,6 +73,9 @@ at the edges; don't scatter operating-system checks through every C file.
 - Package the SDL runtime and test the actual target instead of trusting a successful compile alone.
 
 ## The route
+
+There are ten numbered chapters (01-10), plus this welcome page (00). The
+navigation counts all eleven pages.
 
 | Chapters | What you will do |
 | --- | --- |

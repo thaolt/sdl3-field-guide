@@ -13,9 +13,14 @@ CFLAGS ?= -O0 -g3
 endif
 APP_CFLAGS := -std=c17 -Wall -Wextra -Wpedantic
 RUN_COMMAND ?= $(TARGET)
+HOST_CC ?= cc
+HOST_CPPFLAGS ?= -Isrc
+HOST_CFLAGS ?= -O0 -g3
+MODEL_TEST_CFLAGS := -std=c17 -Wall -Wextra -Wpedantic
+MODEL_TEST := build/tests/test-palette-model
 
 .DEFAULT_GOAL := all
-.PHONY: all run info clean
+.PHONY: all run info clean test-model
 
 all: $(TARGET)
 
@@ -32,6 +37,14 @@ $(BUILD_DIR)/obj/%.o: src/%.c
 
 run: $(TARGET) $(RUN_PREREQUISITES)
 	$(RUN_COMMAND)
+
+$(MODEL_TEST): tests/test_palette_model.c src/palette_model.c src/palette_model.h
+	@mkdir -p $(@D)
+	$(HOST_CC) $(HOST_CPPFLAGS) $(HOST_CFLAGS) $(MODEL_TEST_CFLAGS) \
+		tests/test_palette_model.c src/palette_model.c -o $@
+
+test-model: $(MODEL_TEST)
+	$(MODEL_TEST)
 
 ifneq ($(strip $(PACKAGE_COMMAND)),)
 .PHONY: package
@@ -55,4 +68,4 @@ info:
 	@printf 'SDL_LIBS:     %s\n' '$(SDL_LIBS)'
 
 clean:
-	$(RM) -r $(BUILD_DIR)
+	$(RM) -r $(BUILD_DIR) build/tests

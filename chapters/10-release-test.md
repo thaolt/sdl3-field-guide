@@ -56,7 +56,14 @@ device testing.
 Test in layers: pure application/model functions without SDL, rendering
 behavior with known input and output, and then platform-specific startup,
 events, lifecycle, and storage. A screenshot or successful compile alone
-cannot verify all three.
+cannot verify all three. In the portable Make example,
+`make -C examples/portable-make test-model` compiles and runs the color-cycle
+model test without linking SDL or opening a window. Its
+[`palette_model.c`]({{ site.source_repository }}/blob/{{ site.source_branch }}/examples/portable-make/src/palette_model.c)
+rules are checked by
+[`test_palette_model.c`]({{ site.source_repository }}/blob/{{ site.source_branch }}/examples/portable-make/tests/test_palette_model.c).
+This is a concrete first example of testing application rules separately from
+platform code.
 
 ## Make the build repeatable
 

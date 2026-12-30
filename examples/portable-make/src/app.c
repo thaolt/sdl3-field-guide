@@ -1,5 +1,7 @@
 #include "app.h"
 
+#include "palette_model.h"
+
 #include <stdlib.h>
 
 enum { CANVAS_WIDTH = 800, CANVAS_HEIGHT = 450 };
@@ -7,18 +9,21 @@ enum { CANVAS_WIDTH = 800, CANVAS_HEIGHT = 450 };
 struct App {
     SDL_Window *window;
     SDL_Renderer *renderer;
-    size_t color_index;
+    PaletteModel palette;
 };
 
-static const SDL_Color colors[] = {
+static const SDL_Color colors[PALETTE_MODEL_COLOR_COUNT] = {
     { 230, 111,  81, 255 },
     {  42, 157, 143, 255 },
     { 233, 196, 106, 255 },
 };
 
+_Static_assert(sizeof(colors) / sizeof(colors[0]) == PALETTE_MODEL_COLOR_COUNT,
+               "palette model and rendered colors must match");
+
 static void next_color(App *app)
 {
-    app->color_index = (app->color_index + 1) % (sizeof(colors) / sizeof(colors[0]));
+    palette_model_advance(&app->palette);
 }
 
 App *app_create(void)
@@ -28,6 +33,7 @@ App *app_create(void)
         SDL_Log("Could not allocate app state");
         return NULL;
     }
+    palette_model_init(&app->palette);
 
     SDL_SetAppMetadata("Portable Make Demo", "1.0", "org.example.portablemake");
     if (!SDL_Init(SDL_INIT_VIDEO)) {
@@ -99,7 +105,8 @@ SDL_AppResult app_iterate(App *app)
         280.0f,
         140.0f,
     };
-    const SDL_Color color = colors[app->color_index];
+    const SDL_Color color =
+        colors[palette_model_get_color_index(&app->palette)];
 
     if (!SDL_SetRenderDrawColor(app->renderer, 22, 34, 48, 255) ||
         !SDL_RenderClear(app->renderer) ||

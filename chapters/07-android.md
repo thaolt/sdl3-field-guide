@@ -12,16 +12,24 @@ permalink: /chapters/07-android/
 ## Android is an app package, not a desktop executable
 
 Android uses a native C library for the application code, but users install an
-APK or an app bundle rather than launching that library directly. The package
-also needs Android app metadata, an activity that starts SDL, and the SDL3
-runtime libraries for each CPU architecture you support.
+APK (the installable app package) or an AAB (Android App Bundle, the package
+usually uploaded to Google Play) rather than launching that library directly.
+The package also needs Android app metadata, an **activity** (an Android screen
+that starts SDL), and the SDL3 runtime libraries for each CPU architecture you
+support.
 
-Install a JDK, Android SDK, Android NDK, GNU Make, and the platform/build tools
-required by your selected SDL3 version. Make should orchestrate these tools;
-it should not compile Android code with the host's ordinary `gcc`.
+Install a Java Development Kit (JDK), the Android Software Development Kit
+(SDK), the Android Native Development Kit (NDK), GNU Make, and the
+platform/build tools required by your selected SDL3 version. The NDK contains
+the C compiler for Android; Gradle is the Android project's build and
+packaging tool. Make should orchestrate these tools; it should not compile
+Android code with the host's ordinary `gcc`.
 
 An APK contains more than the C executable. A typical package has an Android
-manifest, SDL's Java activity, and matching native libraries for each ABI:
+manifest, SDL's Java activity, and matching native libraries for each ABI. An
+**ABI** (Application Binary Interface) is the compatibility contract between
+compiled code and a CPU/platform; `arm64-v8a` and `x86_64` are two Android ABI
+names:
 
 ```text
 app.apk
@@ -34,25 +42,61 @@ app.apk
   assets/                     read-only app resources
 ```
 
-The activity/JNI glue and the SDL native library must come from compatible SDL3
-revisions. Start from SDL's current Android project or generator rather than
-writing a custom activity and JNI bridge from scratch.
+The activity and **JNI** (Java Native Interface) glue connect Android's Java
+activity to native C code. The glue and SDL native library must come from
+compatible SDL3 revisions. Start from SDL's current Android project rather
+than writing a custom activity and JNI bridge from scratch.
 
 ## Build in separate steps
 
-A maintainable Make-based Android build has targets with clear jobs, for
-example:
+A maintainable Make-based Android build has targets with clear jobs. These
+names are examples only; the repository's `examples/portable-make/` does not
+define Android targets or contain an Android project:
 
 ```text
-make android-native   # compile the C application and SDL3 for Android ABIs
-make android-package  # create the APK or app bundle
-make android-run      # install on a connected device and launch it
+make android-package  # build the APK using the Android project
+make android-install  # install it on a connected device
 ```
 
-The exact recipe depends on whether the project uses SDL's Android project,
-`ndk-build`, or Gradle. Use the Android build files that match the SDL3 version
-you ship. The Make targets can call `ndk-build` or `gradlew`; do not maintain a
-second undocumented build path that silently uses different flags.
+For a real starting point, copy `android-project/` from the same SDL3 source
+release you use, then follow the official SDL Android notes to put your C
+sources in its `app/jni/src/` project and configure the matching SDL source or
+Android archive. The template's `Android.mk` lists the C files that become the
+`main` shared library. In the existing `Android.mk`, the source-list part
+looks like this; these names are relative to `app/jni/src/Android.mk`:
+
+```make
+LOCAL_MODULE := main
+LOCAL_SRC_FILES := \
+    main.c \
+    app.c \
+    palette_model.c
+```
+
+The Gradle project packages that shared library with SDL and the Java
+activity. A successful `assembleDebug` normally writes
+`app/build/outputs/apk/debug/app-debug.apk` under the project.
+
+For example, after preparing `platform/android-project/`, add a wrapper like
+this to your own top-level Makefile:
+
+```make
+ANDROID_PROJECT ?= platform/android-project
+
+.PHONY: android-package android-install
+android-package:
+	cd "$(ANDROID_PROJECT)" && ./gradlew assembleDebug
+
+android-install:
+	cd "$(ANDROID_PROJECT)" && ./gradlew installDebug
+```
+
+The supplied Gradle project calls its configured NDK build as part of
+`assembleDebug`. Its `gradlew` script is a project wrapper that selects the
+Gradle version expected by that project. These recipes become usable only
+after you create and configure the Android project; they are not targets in
+the handbook example. Keep one documented build path so the native libraries
+and Java glue do not silently use different SDL versions.
 
 Choose the Android ABIs you intend to support, such as `arm64-v8a` and
 `x86_64`. The app's native library and `libSDL3.so` must be built for the same
@@ -65,7 +109,8 @@ invoke `ndk-build` for those libraries, then invoke the SDL Android host
 project's Gradle wrapper to assemble the APK. Keep one documented path so the
 native libraries and Java glue do not silently use different SDL versions.
 
-After building, connect a device with USB or wireless debugging enabled:
+After building, connect a device with USB or wireless debugging enabled.
+`adb` (Android Debug Bridge) is the command-line tool that talks to the device:
 
 ```sh
 adb devices
@@ -93,9 +138,11 @@ startup failures and SDL log output.
   explain why before requesting them.
 - Use the app's private data directory for private files rather than assuming
   the process can write to an arbitrary shared path.
-- Verify every packaged ABI and current Android page-size compatibility before
-  release. Request runtime permissions only when a feature needs them; do not
-  copy broad permissions from a template.
+- Verify every packaged ABI and the current Android **memory page-size**
+  requirements for native libraries before release. This is about how the
+  operating system maps memory, not the phone's screen size. Request runtime
+  permissions only when a feature needs them; do not copy broad permissions
+  from a template.
 
 ## Verify a package, not just a compile
 

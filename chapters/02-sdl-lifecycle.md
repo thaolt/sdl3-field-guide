@@ -72,6 +72,8 @@ SDL events are messages such as “the window close button was pressed” or “
 left mouse button went down.” They are not the same as asking for the current
 state of a device.
 
+This is the event-dispatch part of a larger loop, not a complete function; the
+surrounding code has already declared `SDL_Event event` and `bool running`.
 The example handles:
 
 ```c

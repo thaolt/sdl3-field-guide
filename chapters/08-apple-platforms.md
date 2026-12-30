@@ -12,45 +12,61 @@ permalink: /chapters/08-apple-platforms/
 ## The Apple toolchain runs on macOS
 
 An iOS build needs macOS and Xcode. Xcode provides `xcrun`, the Apple C
-compiler, simulator runtimes, signing tools, and bundle utilities. GNU Make
-can coordinate them, but it cannot provide the iOS SDK on Linux or Windows.
+compiler, simulator runtimes, signing tools, and bundle utilities. An **SDK**
+is the platform's headers and libraries. GNU Make can coordinate these tools,
+but it cannot provide the iOS SDK on Linux or Windows.
 
 Use the SDL3 iOS project or framework integration that matches the SDL3
-version. A platform Makefile can select the SDK, call `xcrun --sdk ... clang`
-or `xcodebuild`, and assemble the compiled program with the SDL framework and
-an `Info.plist` into an `.app` bundle.
+version. An `.app` bundle is a folder containing the executable, resources,
+and metadata. SDL's `SDL3.xcframework` is a package that can contain separate
+SDL builds for simulator and device; use the matching slice for each build.
+Follow the official SDL iOS project instructions to create the app target
+that includes your C source and this SDL package.
 
 List and boot a simulator with Xcode's tools:
 
 ```sh
 xcrun simctl list devices available
-xcrun simctl boot <simulator-udid>
+xcrun simctl boot DEVICE_UDID
 open -a Simulator
 ```
 
-The Make target names are project choices, not universal SDL commands. A
-project might expose targets such as:
+Replace `DEVICE_UDID` with the identifier shown by the first command. Do not
+type the placeholder literally. A simulator is iOS running on the Mac; it is
+useful for layout checks but is not a physical iPhone or iPad.
 
-```text
-make ios-simulator
-make ios-run IOS_DEVICE=booted
-make ios-device IOS_IDENTITY="Apple Development: ..."
+This repository does not include an Xcode app project, so the following is a
+Makefile pattern, not a target you can run here. Replace the project and
+scheme names with ones from your Xcode project:
+
+```make
+IOS_PROJECT ?= platform/ios/YourApp.xcodeproj
+IOS_SCHEME ?= YourApp
+
+.PHONY: ios-simulator
+ios-simulator:
+	xcodebuild -project "$(IOS_PROJECT)" -scheme "$(IOS_SCHEME)" \
+		-sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
+		-derivedDataPath build/ios-simulator -configuration Debug build
 ```
 
-Use the names and settings actually defined by your Makefile. Keep simulator
-and device outputs in separate directories: their CPU targets and SDKs differ,
-even if both builds use the same C source.
+An Xcode **scheme** is the named set of project targets and settings to build.
+You can list the schemes in your own project with
+`xcodebuild -list -project platform/ios/YourApp.xcodeproj`. Add a separate
+device target that selects `-sdk iphoneos` only after the app project and
+signing settings are ready. Keep simulator and device outputs separate.
 
-An SDL framework built for `iphonesimulator` cannot be linked into an
-`iphoneos` build, and the reverse is also true. Select the matching SDK and
-architecture as a pair; do not infer that a simulator success proves the
-physical-device build works.
+An SDL build made only for `iphonesimulator` cannot be linked into an
+`iphoneos` build, and the reverse is also true. An `xcframework` can hold both
+slices, but Xcode still selects the matching SDK and architecture. Do not
+infer that a simulator success proves the physical-device build works.
 
 ## Simulator and device are different checks
 
 A simulator build is a convenient way to check layout and basic interactions.
-A device build usually needs an Apple signing identity and a provisioning
-profile that allows that app ID to run on that device. A successful compile
+A device build usually needs an Apple signing identity and a **provisioning
+profile**: an Apple-issued file that allows a team, app ID, and (for
+development builds) selected devices to work together. A successful compile
 without signing proves that the C code compiled; it does not prove that the
 app can be installed or distributed.
 
@@ -61,9 +77,15 @@ is not a substitute for testing the on-screen keyboard and input method.
 
 For a connected device, check the signing identity and device list with
 `security find-identity -v -p codesigning` and `xcrun devicectl list devices`.
-Device installation requires a compatible team, bundle identifier,
-provisioning profile, and entitlements. Simulator ad-hoc signing is not a
-replacement for a distribution archive.
+A **signing identity** is the developer certificate and private key used to
+identify who built the app.
+**Entitlements** declare protected features an app asks the operating system
+to allow. The **bundle identifier** is the app's unique reverse-domain name
+(for example, `org.example.mygame`); an Apple Developer **team** is the
+account that signs and registers it. Device installation requires a compatible
+team, bundle identifier, provisioning profile, and entitlements. An Xcode
+distribution archive is the signed package used for release; a successful
+simulator build is not one.
 
 ## Keep the shared C code boring
 
@@ -71,7 +93,8 @@ The app can share its SDL event and rendering logic with desktop builds. Keep
 bundle metadata, signing, orientation choices, and any iOS-specific lifecycle
 behavior in the iOS project files or narrow platform-specific C code.
 
-The SDL3 iOS documentation describes the current supported setup:
-[SDL iOS build notes](https://github.com/libsdl-org/SDL/blob/main/docs/README-ios.md).
-Do not copy an old SDL2 Xcode project without checking how it starts `main`,
-links SDL3, and packages its framework.
+The [SDL iOS build notes](https://wiki.libsdl.org/SDL3/README-ios) describe the
+current SDL package, and the
+[SDL Xcode introduction](https://wiki.libsdl.org/SDL3/INTRO-xcode) walks through
+adding SDL to a small app project. Do not copy an old SDL2 Xcode project
+without checking how it starts `main`, links SDL3, and packages its framework.

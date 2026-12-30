@@ -32,8 +32,13 @@ examples/portable-make/
     main.c
     app.c
     app.h
+    palette_model.c
+    palette_model.h
+  tests/
+    test_palette_model.c
   build/
     <platform>/<architecture>/<configuration>/
+    tests/test-palette-model
 ```
 
 This is a working example, not just a proposed folder tree. Read its
@@ -72,6 +77,11 @@ typedef struct {
 
 As the program grows, move model operations into ordinary C functions that do
 not need a window; those functions can be tested without starting SDL.
+In the example,
+[`palette_model.c`]({{ site.source_repository }}/blob/{{ site.source_branch }}/examples/portable-make/src/palette_model.c)
+contains the color-cycle rule and has no SDL dependency. Run
+`make -C examples/portable-make test-model` to check its initial value and
+wrap-around behavior without opening a window.
 
 ## Screen sizes and pixel density
 
@@ -98,12 +108,23 @@ SDL_GetWindowSize(window, &window_w, &window_h);
 SDL_GetRenderOutputSize(renderer, &output_w, &output_h);
 float density = SDL_GetWindowPixelDensity(window);
 float display_scale = SDL_GetWindowDisplayScale(window);
+SDL_Log("window %dx%d, output %dx%d, pixel density %.2f, display scale %.2f",
+        window_w, window_h, output_w, output_h, density, display_scale);
 ```
 
-For a fixed logical canvas, configure `SDL_SetRenderLogicalPresentation` and
-convert pointer events with `SDL_ConvertEventToRenderCoordinates` before
-testing them against rectangles in that logical space. For an adaptive UI,
-use the renderer output size to recalculate the layout.
+For example, a window can report `800 x 450` while its renderer output is
+`1600 x 900`: the drawable has twice as many pixels in each direction. That
+does not mean the UI should automatically become twice as large. With a
+logical canvas of `800 x 450`, draw and hit-test in that logical space, and
+convert pointer events with `SDL_ConvertEventToRenderCoordinates`. For an
+adaptive layout, use the renderer output dimensions and convert input into the
+same coordinate space before hit-testing. Log both sizes while resizing or
+moving the window between displays to see what your machine reports.
+
+Choose the strategy when setting up the renderer: use
+`SDL_SetRenderLogicalPresentation` for a fixed design canvas, or recalculate an
+adaptive layout from the renderer output dimensions. In either case, convert
+pointer events into the same coordinate space used by hit-testing.
 
 When creating a window that should use a high-density display, SDL3's flag is
 `SDL_WINDOW_HIGH_PIXEL_DENSITY`. Do not copy the old SDL2
@@ -167,20 +188,25 @@ avoidance is a separate layout problem. On phones, measure whether the
 platform resizes or pans the app before applying your own offset, or the
 content may move twice.
 
-## Audio is an optional device
+## Optional portability note: audio
 
-Do not assume that an audio device is always available. SDL3 audio streams can
-convert application samples to the device's format and queue data; check each
-open/write result and resume a newly opened stream when it is ready. Keep file
-I/O, allocations, and network work out of audio callbacks. On mobile, pause or
-resume deliberately with the app lifecycle. In browsers, sound commonly needs
-to begin after a user gesture.
+Audio is outside this guide's runnable lessons, but it has platform-specific
+rules too. Do not assume that an audio device is always available. SDL3 audio
+streams can convert application samples to the device's format and queue data;
+check each open/write result and resume a newly opened stream when it is ready.
+Keep file I/O, allocations, and network work out of audio callbacks. On mobile,
+pause or resume deliberately with the app lifecycle. In browsers, sound
+commonly needs to begin after a user gesture. See the
+[SDL3 audio documentation](https://wiki.libsdl.org/SDL3/CategoryAudio) for a
+complete audio example.
 
 ## Windows, mobile, and browser windows
 
-On desktop, a user may open several windows. Each event includes a window ID;
-use it rather than assuming that the main window is always the one being used.
-Also handle a window close request separately from the app-wide quit event.
+On desktop, a user may open several windows. Window-specific events and many
+input events include a window ID; use it rather than assuming that the main
+window is always the one being used. App-wide events such as
+`SDL_EVENT_QUIT` do not belong to one window. Also handle a window close
+request separately from the app-wide quit event.
 
 Mobile apps commonly have one full-screen view and can be suspended while
 another app is active. A browser app usually has one canvas and can be paused
@@ -194,10 +220,13 @@ do not expect a texture handle to remain valid forever.
 
 ## Try it yourself
 
-Change the starter app so its panel remains centered and keeps the same
-proportions at several window sizes. Then add one persistent setting under
-`SDL_GetPrefPath()` and make sure your asset loading does not depend on which
-directory the user launched the program from. In
-`examples/portable-make/`, add a second application source file, rebuild, and
-inspect `build/linux/<architecture>/debug/` to see its separate object and
-dependency files.
+1. In `examples/hello-sdl3/`, keep the panel centered at several window sizes.
+   Log the window and renderer output sizes, then compare them on a
+   high-density display if one is available.
+2. Add one persistent setting under `SDL_GetPrefPath()` and make sure asset
+   loading does not depend on which directory the user launched the program
+   from.
+3. Separately, run `make -C examples/portable-make test-model`, then read
+   `examples/portable-make/src/palette_model.c` and
+   `examples/portable-make/tests/test_palette_model.c`. Change the model rule,
+   update the test, and run it again.

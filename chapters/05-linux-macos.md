@@ -17,8 +17,8 @@ On Fedora:
 ```sh
 sudo dnf install gcc make pkgconf-pkg-config SDL3-devel
 pkg-config --modversion sdl3
-make -C examples/hello-sdl3 -j8
-make -C examples/hello-sdl3 -j8 run
+make -C examples/hello-sdl3 -j8 PLATFORM=linux
+make -C examples/hello-sdl3 -j8 run PLATFORM=linux
 ```
 
 Other Linux distributions use different package names. Use the development
@@ -34,13 +34,19 @@ test an explicit library layout and launch path. Inspect the executable's
 runtime dependencies before packaging:
 
 ```sh
-ldd examples/hello-sdl3/build/native/hello-sdl3
-readelf -d examples/hello-sdl3/build/native/hello-sdl3
+ldd examples/hello-sdl3/build/linux/hello-sdl3
+readelf -d examples/hello-sdl3/build/linux/hello-sdl3
 ```
 
-Build against the oldest Linux runtime baseline you intend to support. Test
-the staged package on a clean machine that does not already have your
-development libraries installed.
+The `PLATFORM=linux` setting keeps these objects under
+`examples/hello-sdl3/build/linux/` instead of the starter's default
+`build/native/`. It labels the output directory; the host compiler and
+`pkg-config` still provide the actual Linux toolchain.
+
+Build on the oldest Linux release you intend to support, because newer
+releases may use system libraries that older releases do not have. Test the
+staged package on a clean machine that does not already have your development
+libraries installed.
 
 ## macOS: use GNU Make by its installed name
 
@@ -56,25 +62,29 @@ Apple supplies a `make` command that is not GNU Make. Homebrew GNU Make is
 usually called `gmake` to avoid replacing the system command:
 
 ```sh
-gmake -C examples/hello-sdl3 -j8
-gmake -C examples/hello-sdl3 -j8 run
+gmake -C examples/hello-sdl3 -j8 PLATFORM=macos
+gmake -C examples/hello-sdl3 -j8 run PLATFORM=macos
 ```
 
 The same C source can build on Linux and macOS, but SDL3 may be installed as a
 framework or library in a different prefix. Let `pkg-config` provide the
 compile and link flags instead of hard-coding Homebrew's current directory.
-Check the output architecture and linked libraries with:
+The `PLATFORM=macos` setting keeps these objects under
+`examples/hello-sdl3/build/macos/`, separate from the Linux build. Check the
+output architecture and linked libraries with:
 
 ```sh
-file examples/hello-sdl3/build/native/hello-sdl3
-otool -L examples/hello-sdl3/build/native/hello-sdl3
+file examples/hello-sdl3/build/macos/hello-sdl3
+otool -L examples/hello-sdl3/build/macos/hello-sdl3
 ```
 
 For distribution, place the executable under
 `Demo.app/Contents/MacOS/`, include an `Info.plist`, and put required
-resources/frameworks inside the bundle. Universal builds need every bundled
-library to contain the architectures you ship. Sign nested libraries before
-the app, then follow Apple's notarization process for downloadable releases.
+resources/frameworks inside the bundle. A **universal** app contains code for
+both Intel (`x86_64`) and Apple Silicon (`arm64`); each bundled library must
+include the same architectures. Sign nested libraries before the app.
+**Notarization** is Apple's automated security check for downloadable Mac
+apps; it helps Gatekeeper accept the app on another person's computer.
 
 ## Package and test on the actual desktop
 

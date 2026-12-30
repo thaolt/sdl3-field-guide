@@ -21,12 +21,12 @@ The example's `Makefile` has three useful targets:
 - `run` builds the application if needed, then launches it.
 - `clean` removes generated files from this example's build directory.
 
-Try the targets from `examples/hello-sdl3/`:
+From the repository root, try the starter's targets:
 
 ```sh
-make -j8
-make run
-make clean
+make -C examples/hello-sdl3 -j8
+make -C examples/hello-sdl3 run
+make -C examples/hello-sdl3 clean
 ```
 
 GNU Make requires a **tab** at the start of each recipe line. Spaces in place
@@ -85,18 +85,24 @@ It does not know that an object built for Linux is wrong for Windows. Put
 outputs in separate directories:
 
 ```sh
-make -j8 PLATFORM=linux
-make -j8 PLATFORM=windows
+make -C examples/portable-make -j8 PLATFORM=linux
+make -C examples/portable-make -j8 PLATFORM=windows \
+    CC=x86_64-w64-mingw32-gcc \
+    PKG_CONFIG=x86_64-w64-mingw32-pkg-config
 ```
 
-The starter writes to `build/<platform>/`. Larger projects should keep the
-compiler, flags, objects, and executable for each platform in its own build
-directory. Never let two platforms write different object formats into the
-same directory.
+The small `examples/hello-sdl3/Makefile` uses `PLATFORM` only to name its output
+folder; changing that variable does not select another compiler or SDL3
+package. In the complete example above, `PLATFORM=windows` selects a Windows
+build fragment, and the command supplies the matching cross-compiler and
+target `pkg-config`. Keep each platform's compiler, flags, objects, and
+executable in its own build directory. Never let two platforms write
+different object formats into the same directory.
 
-For a project with several files, add one object rule per C source and include
-all generated `.d` files. Keep recipes for packaging in platform-specific
-Makefile fragments, while sharing the common C compilation rules.
+For a project with several files, make one object file per C source and include
+all generated `.d` files. A pattern rule can share the compile recipe across
+those objects. Keep packaging recipes in platform-specific Makefile fragments
+while sharing the common C compilation rules.
 
 ## Study the complete multi-file example
 
@@ -125,6 +131,10 @@ examples/portable-make/
     main.c
     app.c
     app.h
+    palette_model.c
+    palette_model.h
+  tests/
+    test_palette_model.c
 ```
 
 Build and inspect the configuration from the repository root:
@@ -161,9 +171,29 @@ own, not as a prerequisite for these lessons.
 
 ## Try it yourself
 
-Open `examples/hello-sdl3/Makefile`. Change the default build directory, rebuild,
-then inspect it with `find build -type f`. Add a second source file and update
-the build rules so editing either source causes the executable to relink.
+From the repository root, inspect the portable example's selected paths and
+generated files:
+
+```sh
+make -C examples/portable-make info
+make -C examples/portable-make -j8
+find examples/portable-make/build -type f
+```
+
+Add a new `.c` file under `examples/portable-make/src/` and call a function
+from it. The wildcard source list should compile it without changing
+`mk/common.mk`; edit a header and confirm the dependency file causes the
+affected object to rebuild. Then run the SDL-free model test:
+
+```sh
+make -C examples/portable-make test-model
+```
+
+It compiles only the palette model and its test with the host C compiler; it
+does not open an SDL window. The test exercises
+[`palette_model.c`]({{ site.source_repository }}/blob/{{ site.source_branch }}/examples/portable-make/src/palette_model.c)
+against
+[`test_palette_model.c`]({{ site.source_repository }}/blob/{{ site.source_branch }}/examples/portable-make/tests/test_palette_model.c).
 
 Then try the lesson selector:
 
