@@ -134,3 +134,12 @@ against SDL 3.4.22. Desktop execution is tested here; mobile and browser
 chapters describe target-specific recipes that still need testing with your
 own SDK, device, and browser. Treat each platform's test table as a record of
 what you actually ran, not a promise that every recipe works on every machine.
+
+## License and reuse
+
+The handbook's original prose, tables, and diagrams are available under
+[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The original C
+examples, Makefiles, and code snippets use the
+[MIT License](https://opensource.org/license/mit). For text, credit **SDL3
+Field Guide by thaolt**, link to this guide and the license, and note changes.
+Third-party tools, dependencies, and materials retain their own licenses.

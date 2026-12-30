@@ -46,3 +46,11 @@ link points to `_config.yaml`, where the remote theme is configured.
 
 The configured `baseurl` matches this repository's project-site URL. If you
 rename the repository, update `baseurl` in `_config.yaml` to `/<new-repository-name>`.
+
+## Licensing
+
+The original handbook prose, tables, and diagrams use CC BY 4.0. The runnable
+C examples, Makefiles, and code or command snippets use the MIT License.
+`LICENSES.md` explains the scope, including how mixed Markdown files are
+covered. The remote theme, SDL3, Emscripten, and other dependencies keep their
+own licenses.
