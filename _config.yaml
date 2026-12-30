@@ -14,7 +14,7 @@ plugins:
 
 markdown: kramdown
 permalink: pretty
-baseurl: /tl-sdl3-field-guide
+baseurl: /sdl3-field-guide
 
 exclude:
   - README.md
