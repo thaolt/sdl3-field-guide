@@ -9,6 +9,42 @@ nav_order: 8
 permalink: /chapters/08-apple-platforms/
 ---
 
+## Run the workshop in the iOS simulator
+
+On a Mac with Xcode and an installed iOS simulator runtime, obtain
+`SDL3.xcframework` from the matching SDL 3.4.22 release or build the
+`SDL3.xcframework` target in SDL's `Xcode/SDL/SDL.xcodeproj`. Place the
+framework at `examples/workshop/platform/ios/SDL3.xcframework`. It must
+contain an iOS simulator slice for your Mac's architecture.
+
+```sh
+xcrun simctl list devices available
+make -C examples/workshop ios-simulator
+```
+
+Choose a device identifier from the list and replace `DEVICE_UDID` below.
+Boot it if it is not already running.
+
+```sh
+xcrun simctl boot DEVICE_UDID
+open -a Simulator
+xcrun simctl install DEVICE_UDID examples/workshop/build/ios-simulator/Debug-iphonesimulator/ColorCounter.app
+xcrun simctl launch DEVICE_UDID org.example.colorcounter
+```
+
+Tap the button, rotate the simulator and relaunch the app. For a physical
+device, open `platform/ios/ColorCounter.xcodeproj` in Xcode, select your
+team and a unique bundle identifier in Signing & Capabilities. Then select
+your device and run. If you change the bundle identifier, update the launch
+command accordingly. The `ios-device` Make target builds with signing
+settings supplied by the project or command line.
+
+The Xcode project and commands require verification on macOS. The reference
+below explains simulator and signing concepts.
+
+<details markdown="1">
+<summary>Platform reference</summary>
+
 ## The Apple toolchain runs on macOS
 
 An iOS build needs macOS and Xcode. Xcode provides `xcrun`, the Apple C
@@ -35,7 +71,7 @@ Replace `DEVICE_UDID` with the identifier shown by the first command. Do not
 type the placeholder literally. A simulator is iOS running on the Mac; it is
 useful for layout checks but is not a physical iPhone or iPad.
 
-This repository does not include an Xcode app project, so the following is a
+The separate portable-make example does not include an Xcode app project, so the following is a
 Makefile pattern, not a target you can run here. Replace the project and
 scheme names with ones from your Xcode project:
 
@@ -98,3 +134,5 @@ current SDL package, and the
 [SDL Xcode introduction](https://wiki.libsdl.org/SDL3/INTRO-xcode) walks through
 adding SDL to a small app project. Do not copy an old SDL2 Xcode project
 without checking how it starts `main`, links SDL3, and packages its framework.
+
+</details>

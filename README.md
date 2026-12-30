@@ -16,6 +16,10 @@ The complete, runnable starter project is in
 Five additional runnable programs live in
 [`examples/lessons`](examples/lessons/); `LESSON=01-window` through
 `LESSON=05-text` selects one step at a time.
+The main teaching route is the
+[`examples/workshop`](examples/workshop/) Color Counter project. It includes
+five source stages, a GNU Make build, a model test and platform build entry
+points. See its [README](examples/workshop/README.md) for setup and test status.
 The complete multi-file Makefile example is in
 [`examples/portable-make`](examples/portable-make/).
 
@@ -54,3 +58,14 @@ C examples, Makefiles, and code or command snippets use the MIT License.
 `LICENSES.md` explains the scope, including how mixed Markdown files are
 covered. The remote theme, SDL3, Emscripten, and other dependencies keep their
 own licenses.
+
+
+## Update the workshop listings
+
+After editing workshop C files, regenerate the source listings embedded in
+the chapters and check them before committing.
+
+```sh
+python3 scripts/workshop-snippets.py
+python3 scripts/workshop-snippets.py --check
+```

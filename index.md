@@ -20,6 +20,26 @@ You do not need a UI framework or a build-system background.
 
 <p><a href="{{ '/chapters/01-first-window/' | relative_url }}">Start Chapter 1: Build your first window</a></p>
 
+## Follow the Color Counter workshop
+
+Build one small application across the chapters. Start with a window, add a
+clickable color button, separate its rules, save the selected color and adapt
+the button to the window size. Then build the same final sources for each
+target you have access to.
+
+| Stage | Command from the repository root |
+| --- | --- |
+| Window | `make -C examples/workshop run STAGE=01-window` |
+| Button | `make -C examples/workshop run STAGE=02-button` |
+| Model | `make -C examples/workshop run STAGE=03-model` |
+| Save | `make -C examples/workshop run STAGE=04-save` |
+| Layout | `make -C examples/workshop run STAGE=05-layout` |
+
+Install SDL3 and the desktop tools in Chapter 1 before running these commands.
+On macOS you may need `gmake`. Each stage includes its complete C source in
+the chapter. The final stage is the shared source for the platform exercises.
+You can follow the desktop route first and return to mobile later.
+
 ## The portability model
 
 Keep your application state and rules in C. SDL3 connects that application to
@@ -84,9 +104,8 @@ navigation counts all eleven pages.
 | 05-08 | Build for Linux, macOS, Windows, Android, and iOS. |
 | 09-10 | Run in a browser, then test and package a release. |
 
-The five progressive lessons add movement, a clickable counter, saving, and
-text input. Their purpose and run commands are explained in the chapters, so
-you can stay in this guide instead of opening source files in another tab.
+The Color Counter workshop follows one application through five stages. The separate
+`examples/lessons/` programs offer additional movement and text-input practice.
 
 ## Run examples from one local checkout
 
@@ -124,8 +143,7 @@ WebAssembly build all need different toolchains and packaging steps.
 
 The guide keeps the C application and GNU Make at the center. Where a platform
 needs its official SDK, Make will call that SDK's compiler or packaging tools.
-The CMake build system is an advanced alternative you can research separately;
-it is not used in these lessons.
+
 
 ## Version and testing note
 

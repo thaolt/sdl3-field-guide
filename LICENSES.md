@@ -5,8 +5,8 @@ different licenses apply to different material:
 
 | Material | License | Scope |
 | --- | --- | --- |
-| Original documentation prose, tables, and diagrams | CC BY 4.0 | `README.md`, `index.md`, `chapters/**/*.md`, and prose in `examples/**/README.md` |
-| Original source code, Makefiles, build configuration, and code/command examples in Markdown | MIT | `examples/**/*.c`, `examples/**/*.h`, `examples/**/Makefile`, `examples/**/*.mk`, `_config.yaml`, and fenced code or command blocks in Markdown |
+| Original documentation prose, tables, and diagrams | CC BY 4.0 | `README.md`, `index.md`, `chapters/**/*.md`, `assets/workshop/*.svg`, and prose in `examples/**/README.md` |
+| Original source code, Makefiles, build configuration, and code/command examples in Markdown | MIT | `examples/**/*.c`, `examples/**/*.h`, `examples/**/Makefile`, `examples/**/*.mk`, `scripts/*.py`, `examples/**/*.py`, Xcode project configuration, `_config.yaml`, and fenced code or command blocks in Markdown |
 
 The full MIT terms are in `LICENSE`. The documentation notice and attribution
 guidance are in `LICENSE-DOCS.md`. When a Markdown file contains both prose and

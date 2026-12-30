@@ -9,6 +9,26 @@ nav_order: 9
 permalink: /chapters/09-webassembly/
 ---
 
+## Run Color Counter in a browser
+
+Install and activate an Emscripten SDK with the SDL3 port. From the guide
+root, run
+
+```sh
+make -C examples/workshop web
+python3 -m http.server 8000 --directory examples/workshop/build/web
+```
+
+Open [http://localhost:8000/color-counter.html](http://localhost:8000/color-counter.html).
+Click the button and resize the browser. Keep the HTML, JavaScript and Wasm
+files together when publishing. The workshop web target does not configure
+persistent browser storage, so a reload can reset the color. See the
+reference below for persistence options. The browser build needs verification
+with an activated SDK.
+
+<details markdown="1">
+<summary>Platform reference</summary>
+
 ## What the browser build contains
 
 WebAssembly (often shortened to Wasm) is a compact program format that modern
@@ -161,3 +181,5 @@ Read the current
 [SDL3 Emscripten notes](https://github.com/libsdl-org/SDL/blob/main/docs/README-emscripten.md)
 and Emscripten documentation for the compiler options supported by your
 installed SDK.
+
+</details>

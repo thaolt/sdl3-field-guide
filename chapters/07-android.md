@@ -9,6 +9,47 @@ nav_order: 7
 permalink: /chapters/07-android/
 ---
 
+## Build the workshop APK
+
+Use a desktop host with Python 3, JDK 17, Android SDK platform 35,
+NDK 28.2.13676358 and the Android build tools. Configure `ANDROID_HOME` and
+accept the SDK licenses. Install Gradle's required dependencies with network
+access. The workshop uses the SDL 3.4.22 Android template.
+
+Get the matching SDL source in a separate directory.
+
+```sh
+git clone --depth 1 --branch release-3.4.22 https://github.com/libsdl-org/SDL.git ../SDL-3.4.22
+make -C examples/workshop android-package SDL_SOURCE="$(pwd)/../SDL-3.4.22"
+```
+
+The Make target generates a disposable project under
+`examples/workshop/build/android-generated/org.example.colorcounter/` and
+runs its Gradle wrapper. The generated project uses the final stage's C
+sources. Its debug APK is under `app/build/outputs/apk/debug/`. Regenerating
+replaces the generated directory, so keep edits in the workshop sources.
+
+Connect a device with USB debugging enabled, authorize it and run
+`adb devices`. To install the app, run
+
+```sh
+make -C examples/workshop android-install SDL_SOURCE="$(pwd)/../SDL-3.4.22"
+```
+
+Open Color Counter, tap the button, rotate the device and reopen the app.
+The color should be retained. The template defaults to arm64-v8a. For an
+x86_64 emulator, change the ABI filter in the template-derived project
+configuration in the preparation script before generating, or edit and
+build the generated project directly. Use `adb logcat -s SDL AndroidRuntime`
+if it closes.
+
+The project generation was checked on Linux. An Android SDK build and device
+run still need verification on your machine. The reference below explains
+the pieces of the package.
+
+<details markdown="1">
+<summary>Platform reference</summary>
+
 ## Android is an app package, not a desktop executable
 
 Android uses a native C library for the application code, but users install an
@@ -156,3 +197,5 @@ simulator's hardware keyboard does not test IME composition.
 See the official
 [SDL Android build notes](https://github.com/libsdl-org/SDL/blob/main/docs/README-android.md)
 for the current SDL3 project template and SDK requirements.
+
+</details>

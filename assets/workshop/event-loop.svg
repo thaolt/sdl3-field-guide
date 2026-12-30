@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 190" role="img" aria-labelledby="title desc">
+  <title id="title">SDL callback sequence</title>
+  <desc id="desc">SDL initializes the app once, delivers events and requests frames repeatedly, then calls quit.</desc>
+  <defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8Z" fill="#526579"/></marker></defs>
+  <rect x="0" y="0" width="720" height="190" rx="12" fill="#f2f5f7"/>
+  <g fill="#fff" stroke="#526579" stroke-width="1.5">
+    <rect x="15" y="62" width="145" height="55" rx="7"/>
+    <rect x="208" y="24" width="145" height="55" rx="7"/>
+    <rect x="208" y="110" width="145" height="55" rx="7"/>
+    <rect x="560" y="62" width="145" height="55" rx="7"/>
+  </g>
+  <g font-family="system-ui,sans-serif" font-size="15" fill="#182a3a" text-anchor="middle">
+    <text x="87" y="85">AppInit</text><text x="87" y="104" font-size="12">once</text>
+    <text x="280" y="47">AppEvent</text><text x="280" y="66" font-size="12">change state</text>
+    <text x="280" y="133">AppIterate</text><text x="280" y="152" font-size="12">draw frame</text>
+    <text x="632" y="85">AppQuit</text><text x="632" y="104" font-size="12">release resources</text>
+    <text x="443" y="49" font-size="12">SDL schedules</text><text x="443" y="65" font-size="12">repeated calls</text>
+  </g>
+  <g fill="none" stroke="#526579" stroke-width="2" marker-end="url(#arrow)">
+    <path d="M160 89 H182 V51 H208"/><path d="M280 79 V110"/>
+    <path d="M353 137 H380 V88 H353"/><path d="M380 88 H560"/>
+  </g>
+</svg>

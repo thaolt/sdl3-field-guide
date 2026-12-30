@@ -9,6 +9,35 @@ nav_order: 10
 permalink: /chapters/10-release-test/
 ---
 
+## Finish the workshop
+
+Run the model test and final desktop build from the guide root.
+
+```sh
+make -C examples/workshop test
+make -C examples/workshop run STAGE=05-layout
+```
+
+For each available target, record the SDK version, build command, package
+location and what you actually tested. Click or tap the button, resize or
+rotate, and restart the app to check persistence where configured.
+
+| Check | Expected result |
+| --- | --- |
+| Input | One color change per click, tap or Space press |
+| Layout | The button remains centered and clickable |
+| Storage | Color survives a native app restart |
+| Browser | Canvas works over HTTP; saves require extra persistence setup |
+
+**Independent exercise** Add a fourth color to the model and every stage
+that uses the model. Update the test and verify the wraparound. Build on a
+second platform and record any differences.
+
+The reference below provides a release checklist and common failure messages.
+
+<details markdown="1">
+<summary>Platform reference</summary>
+
 ## A build is only one kind of evidence
 
 There are several separate questions:
@@ -109,3 +138,5 @@ Extend the starter into a tiny color-and-counter application:
 You now have a repeatable path from a C source file to a platform-specific SDL3
 application. Keep the shared code simple, let each platform's official SDK do
 its part, and verify the experience where people will use it.
+
+</details>

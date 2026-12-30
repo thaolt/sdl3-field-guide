@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 140" role="img" aria-labelledby="title desc">
+  <title id="title">C build steps</title>
+  <desc id="desc">The compiler turns C sources into object files. The linker combines objects and SDL3 libraries into an executable.</desc>
+  <rect width="720" height="140" rx="12" fill="#f2f5f7"/>
+  <g fill="#fff" stroke="#526579" stroke-width="1.5">
+    <rect x="15" y="38" width="145" height="62" rx="7"/>
+    <rect x="207" y="38" width="145" height="62" rx="7"/>
+    <rect x="399" y="38" width="130" height="62" rx="7"/>
+    <rect x="576" y="38" width="130" height="62" rx="7"/>
+  </g>
+  <g font-family="system-ui,sans-serif" font-size="15" fill="#182a3a" text-anchor="middle">
+    <text x="87" y="65">C source</text><text x="87" y="85" font-size="12">main.c</text>
+    <text x="279" y="65">Object</text><text x="279" y="85" font-size="12">main.o</text>
+    <text x="464" y="65">Linker</text><text x="464" y="85" font-size="12">+ SDL3 library</text>
+    <text x="641" y="74">Executable</text>
+    <text x="183" y="26" font-size="12">compile</text>
+  </g>
+  <g stroke="#526579" stroke-width="2" fill="none">
+    <path d="M160 69 H207 M199 63 L207 69 L199 75 M352 69 H399 M391 63 L399 69 L391 75 M529 69 H576 M568 63 L576 69 L568 75"/>
+  </g>
+</svg>

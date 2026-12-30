@@ -9,159 +9,106 @@ nav_order: 1
 permalink: /chapters/01-first-window/
 ---
 
-## The goal
+## What you will make
 
-By the end of this lab, you will have compiled a real SDL3 application. It opens
-a resizable window, draws a colored panel, and changes the panel color when you
-click or press Space.
+You will build **Color Counter**, a small window with a colored panel. Over the
+next chapters the panel becomes a button, its color becomes application state,
+and the app remembers your choice. The same final C sources are used for the
+desktop, Android, iOS and browser builds.
 
-The local checkout has a runnable version in `examples/hello-sdl3/`. The
-short examples below show the important ideas here; you do not need to open a
-source file in another tab.
+You need basic C functions, structs and pointers. If you are new to SDL or
+Make, follow the commands in order. Run them in a terminal.
 
-## Continue with the five runnable lessons
+## Get the files
 
-After trying the colored panel, use `LESSON` to select one small program from
-the local checkout:
+Clone the guide, then enter its root directory.
 
 ```sh
-make -C examples/lessons -j8 run LESSON=01-window
+git clone https://github.com/thaolt/sdl3-field-guide.git
+cd sdl3-field-guide
 ```
 
-| Lesson | New behavior |
-| --- | --- |
-| `01-window` | Open and draw in a window |
-| `02-move` | Move a square with keyboard input |
-| `03-counter` | Change a counter with a click |
-| `04-save` | Save and reload a value |
-| `05-text` | Accept committed text input |
+If you downloaded a ZIP, enter the extracted directory instead. The paths below
+are relative to this root. The workshop lives in `examples/workshop/`.
 
-Change the `LESSON` value to run another step. Each lesson is a complete
-program using SDL3's callback entry points; Chapter 2 explains how the
-callbacks fit the event loop.
+## Install the tools
 
-## Install the desktop tools
-
-You need three things:
-
-1. **A C compiler** turns your C source into machine instructions.
-2. **GNU Make** reads the build recipe and runs the compiler in the right order.
-3. **SDL3 development files** provide the SDL3 headers and libraries used while compiling.
-
-On Fedora, install the tools with:
+On Fedora, install the compiler, GNU Make, pkg-config and SDL3 headers and
+libraries.
 
 ```sh
 sudo dnf install gcc make pkgconf-pkg-config SDL3-devel
-```
-
-On macOS, install SDL3 and `pkg-config` with Homebrew. Install GNU Make too if
-your computer only has Apple's BSD `make`; the GNU Make command is often named
-`gmake` there.
-
-On other Linux distributions, use the package manager to find the SDL3
-development package, GNU Make, and `pkg-config` or `pkgconf`. Package names
-vary, and an older distribution may not yet offer SDL3. The package needed
-here includes headers; installing only an SDL runtime is not enough to compile.
-
-Check whether `pkg-config` can see the SDL3 development package:
-
-```sh
 pkg-config --modversion sdl3
 ```
 
-It should print an SDL3 version. If it says the package cannot be found, check
-the development-package installation and the `PKG_CONFIG_PATH` for a
-non-standard SDL3 installation before editing the Makefile.
-
-## Build and run the lab
-
-From the repository root, build and run it:
+On macOS, install Xcode Command Line Tools and use Homebrew for the remaining
+tools.
 
 ```sh
-make -C examples/hello-sdl3 -j8
-make -C examples/hello-sdl3 -j8 run
+xcode-select --install
+brew install sdl3 pkgconf make
+pkg-config --modversion sdl3
 ```
 
-You should see a dark window with a large colored panel. Click in the window or
-press **Space** to cycle colors. **Escape** or the window's close button quits.
-Resize the window and notice that the panel changes size with it.
+Use `gmake` in place of `make` if Homebrew installed GNU Make under that
+name. On other Linux distributions, install the equivalent SDL3 development
+package. Windows setup is in Chapter 6. The workshop targets SDL 3.2 or later.
 
-The build puts the executable in
-`examples/hello-sdl3/build/native/hello-sdl3`. Generated files stay separate
-from the source.
+The version command should print a number such as `3.4.22`. If it reports
+that `sdl3` was not found, check the development package and
+`pkg-config --variable=pc_path pkg-config`. For a custom installation, add
+the directory containing `sdl3.pc` to `PKG_CONFIG_PATH`.
 
-## How the first window is created
+## Build the first window
 
-Inside `main()`, first initialize SDL. Then create the window and renderer
-together; if creation fails, check SDL's error and release any partially
-created handles:
-
-```c
-/* Inside main(), after #include <SDL3/SDL.h>. */
-if (!SDL_Init(SDL_INIT_VIDEO)) {
-    SDL_Log("SDL_Init failed: %s", SDL_GetError());
-    return 1;
-}
-
-SDL_Window *window = NULL;
-SDL_Renderer *renderer = NULL;
-if (!SDL_CreateWindowAndRenderer(
-        "Hello SDL3", 720, 440,
-        SDL_WINDOW_RESIZABLE | SDL_WINDOW_HIGH_PIXEL_DENSITY,
-        &window, &renderer)) {
-    SDL_Log("Window setup failed: %s", SDL_GetError());
-    if (renderer) SDL_DestroyRenderer(renderer);
-    if (window) SDL_DestroyWindow(window);
-    SDL_Quit();
-    return 1;
-}
+```sh
+make -C examples/workshop STAGE=01-window
+make -C examples/workshop run STAGE=01-window
 ```
 
-The complete runnable starter also checks events, draws the colored panel, and
-cleans up when the user closes the window. The important calls are:
+You should see a dark window with an orange rectangle. Close the window or
+press Escape to quit. The executable is in
+`examples/workshop/build/01-window/color-counter`.
 
-- `SDL_Init(SDL_INIT_VIDEO)` starts SDL's video system.
-- `SDL_CreateWindowAndRenderer(...)` creates a window and a renderer together.
-- `SDL_PollEvent(...)` reads queued input and window events; Chapter 2 shows a
-  small event-handling example.
-- `SDL_RenderClear`, `SDL_RenderFillRect`, and `SDL_RenderPresent` draw and show a frame.
-- `SDL_DestroyRenderer`, `SDL_DestroyWindow`, and `SDL_Quit` release resources.
+![The final workshop window showing the colored button]({{ '/assets/workshop/color-counter.png' | relative_url }})
 
-SDL3 functions that can fail generally return a success value. When one fails,
-the example prints `SDL_GetError()` while handling that failure. Do not copy an
-SDL2 tutorial blindly: SDL3 changed several function signatures, return values,
-and event names.
+The image shows the final stage rendered with SDL's software renderer.
+The first stage places the rectangle at a fixed position. Later stages center it.
 
-## Two values shape the demo
+## Read the program
 
-The click and Space handlers advance this color list:
+SDL calls `SDL_AppInit` once to create the window and renderer. It passes the
+allocated `App` pointer to the other callbacks. `SDL_AppEvent` receives
+input and close events. `SDL_AppIterate` draws one frame and returns.
+`SDL_AppQuit` releases the handles and the allocated state.
 
-```c
-static const SDL_Color colors[] = {
-    { 230, 111,  81, 255 },
-    {  42, 157, 143, 255 },
-    { 233, 196, 106, 255 },
-};
-```
+The render calls clear the old frame, set a drawing color, fill the rectangle
+and present the new frame. A false return from a drawing call is logged so you
+can see the error in the terminal.
 
-The panel uses renderer-output pixels, so it stays centered and proportional
-when the window changes size:
+{% include workshop/01-window.md %}
 
-```c
-const SDL_FRect panel = {
-    output_width * 0.2f, output_height * 0.2f,
-    output_width * 0.6f, output_height * 0.6f,
-};
-```
+## Try it and check your result
 
-## Try it yourself
+1. Change the rectangle width in `01-window/main.c` from 200 to 300.
+2. Run the same Make command again. The compiler should run again.
+3. Check that the rectangle is wider. Restore the value when you are done.
 
-1. Change the starting window size from `720 x 440` to `640 x 480`; rebuild and run.
-2. Add a fourth `SDL_Color` to the color list.
-3. Make the panel cover more or less of the window by changing the `0.2f` and
-   `0.6f` proportions.
-4. Press and hold Space. Observe why a real app may choose to ignore repeated
-   key-down events for actions that should happen once.
+If `SDL3/SDL.h` is missing, check the development package and
+`pkg-config --cflags sdl3`. If the linker reports undefined SDL symbols,
+inspect `pkg-config --libs sdl3`. If the program cannot load the shared
+library, check the runtime library search path.
 
-For the next chapter, follow what happens between receiving an event and
-presenting a new frame.
+**Checkpoint** Can you point to the code that creates the window and the code
+that draws the rectangle? Can you rebuild after changing a value?
+
+Continue to Chapter 2 to make the rectangle respond to input.
+
+<details markdown="1">
+<summary>Exercise solution</summary>
+
+In `01-window/main.c`, change the rectangle to
+`SDL_FRect panel = { 100, 100, 300, 100 };`. Rebuild and look for a wider
+rectangle. The four values are x, y, width and height.
+
+</details>

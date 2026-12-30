@@ -9,6 +9,26 @@ nav_order: 6
 permalink: /chapters/06-windows/
 ---
 
+## Build Color Counter on Windows
+
+In the MSYS2 UCRT64 terminal, install the matching packages listed below, then
+enter the guide checkout. Use GNU Make from that terminal.
+
+```sh
+pacman -S --needed make mingw-w64-ucrt-x86_64-gcc \
+    mingw-w64-ucrt-x86_64-pkgconf mingw-w64-ucrt-x86_64-SDL3
+pkg-config --modversion sdl3
+make -C examples/workshop run STAGE=05-layout EXE=.exe CC=gcc
+```
+
+The workshop Makefile uses the `EXE` suffix when supplied. Copy the SDL3 DLL
+from the matching UCRT64 installation beside the executable for a standalone
+test. Inspect other runtime dependencies before distributing it. The native
+Windows route below also explains the separate cross-compilation example.
+
+<details markdown="1">
+<summary>Platform reference</summary>
+
 This page shows two separate host setups: MSYS2 on Windows uses `pacman`;
 cross-compiling from Fedora Linux uses `dnf`. Choose the instructions for the
 computer that will run Make; do not mix the package commands.
@@ -114,3 +134,5 @@ Use GNU Make for the build, keep the `.exe` and required DLLs together, and
 test a native Windows machine before calling the release ready. If you
 cross-compile, keep SDL3 headers, libraries, compiler, and `pkg-config` metadata
 from the same Windows target package.
+
+</details>

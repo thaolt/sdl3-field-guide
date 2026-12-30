@@ -9,6 +9,79 @@ nav_order: 4
 permalink: /chapters/04-portable-design/
 ---
 
+## Separate the rules from the window
+
+Run the third stage.
+
+```sh
+make -C examples/workshop run STAGE=03-model
+make -C examples/workshop test STAGE=03-model
+```
+
+The appearance is unchanged. In this stage, `model.h` declares the counter
+and `model.c` implements its next-color rule. The test calls that rule without
+opening a window. Change the rule temporarily and run the test to see a failure.
+
+{% include workshop/03-model.md %}
+
+## Remember the selected color
+
+The fourth stage adds a small settings file under the user-specific directory
+returned by `SDL_GetPrefPath`.
+
+```sh
+make -C examples/workshop run STAGE=04-save
+```
+
+Click once, close the window and run it again. The selected color should
+remain. A missing or invalid file starts the app at color 0. The path returned
+by `SDL_GetPrefPath` is allocated and must be released with `SDL_free`.
+The app logs a save failure to the terminal.
+
+{% include workshop/04-save.md %}
+
+## Resize and touch the button
+
+```sh
+make -C examples/workshop run STAGE=05-layout
+```
+
+Resize the window. `button_rect` calculates the rectangle from the drawable
+size. Both drawing and hit testing call that function. Pointer events are
+converted to renderer coordinates before the hit test. The final stage also
+handles touch events and ignores mouse events synthesized from touch.
+
+The small label uses SDL's debug text for teaching. A production UI needs
+proper font rendering and accessible controls. Pixel-relative sizing here is
+a simple demonstration. Real layouts should also account for display scale,
+safe areas and minimum touch target sizes.
+
+{% include workshop/05-layout.md %}
+
+## Exercise
+
+Change the button width from 60% to 40% in `button_rect`. Rebuild and check
+that clicking outside the new boundary does nothing. Close and reopen the
+app to check the saved color.
+
+**Checkpoint** Which data survives a renderer recreation? Why must the
+pointer and the rectangle use the same coordinate space?
+
+<details markdown="1">
+<summary>Exercise and checkpoint answers</summary>
+
+Set `float w = width * 0.4f;` in the final stage. The button becomes narrower
+and the hit test follows it because both use `button_rect`. The counter is
+application state. It can survive a renderer recreation if you retain it while
+rebuilding the renderer's resources.
+
+</details>
+
+## Further portability reference
+
+<details markdown="1">
+<summary>Display scale, files, input and lifecycle</summary>
+
 ## Share the application, not every platform detail
 
 Most application logic can be shared: state, rules, menus, and drawing choices.
@@ -239,3 +312,5 @@ do not expect a texture handle to remain valid forever.
    from.
 3. Trace a click from the event that changes application data to the renderer
    calls that display it. Identify which data should survive a renderer reset.
+
+</details>

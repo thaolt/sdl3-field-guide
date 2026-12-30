@@ -9,6 +9,26 @@ nav_order: 5
 permalink: /chapters/05-linux-macos/
 ---
 
+## Build Color Counter
+
+After Chapter 4, use the final workshop stage on Linux or macOS.
+
+```sh
+make -C examples/workshop run STAGE=05-layout
+```
+
+Use `gmake` on macOS if needed. Click the button, resize the window and
+restart the app. The selected color should be restored. The executable is
+under `examples/workshop/build/05-layout/`. On Linux, use `ldd` on it to
+inspect runtime dependencies. On macOS, use `otool -L`.
+
+**Try it** Launch from a different working directory using the executable's
+absolute path. The saved setting should still be found. The reference below
+covers packaging and the separate portable-make example.
+
+<details markdown="1">
+<summary>Platform reference</summary>
+
 ## Linux: compile against the installed SDL3 package
 
 Install GNU Make, a C compiler, `pkg-config`, and the SDL3 development files.
@@ -129,3 +149,5 @@ When a desktop build fails:
 Try resizing on both operating systems and, on macOS, check the result on a
 Retina display. A build on one desktop is not proof that the other desktop's
 runtime and packaging are correct.
+
+</details>
