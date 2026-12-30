@@ -1,0 +1,25 @@
+title: SDL3 Field Guide
+description: A practical, beginner-friendly guide to cross-platform SDL3 applications in C.
+brand_prefix: SDL3
+brand_name: Field Guide
+topnote: C applications from desktop to browser
+edition: Learning edition
+edition_date: December 2026
+footer_text: An independent, hands-on guide to SDL3 and GNU Make.
+breadcrumb_label: Guide
+
+remote_theme: thaolt/jekyll-document-theme
+plugins:
+  - jekyll-remote-theme
+
+markdown: kramdown
+permalink: pretty
+baseurl: /tl-sdl3-field-guide
+
+exclude:
+  - README.md
+  - Gemfile
+  - Gemfile.lock
+  - vendor
+  - .git
+  - build
