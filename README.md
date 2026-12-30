@@ -10,7 +10,7 @@ the differences between desktop, mobile, and browser targets.
 
 ## Read the guide
 
-Start at [the handbook home page](index.md), then follow the numbered chapters.
+Start at [the handbook home page](https://thaolt.github.io/sdl3-field-guide/), then follow the numbered chapters.
 The complete, runnable starter project is in
 [`examples/hello-sdl3`](examples/hello-sdl3/).
 Five additional runnable programs live in
