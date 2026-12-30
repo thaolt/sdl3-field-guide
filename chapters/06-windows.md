@@ -2,18 +2,23 @@
 layout: chapter
 title: Build and package for Windows
 overline: Desktop
-lede: Cross-compile with MinGW-w64, use target-specific SDL3 metadata, and include the runtime files users need.
+lede: Build natively in MSYS2 or cross-compile from Fedora Linux with MinGW-w64; use matching SDL3 metadata and package the required DLLs.
 nav_label: Windows
 nav_group: Desktop
 nav_order: 6
 permalink: /chapters/06-windows/
 ---
 
-## Build natively with MSYS2
+This page shows two separate host setups: MSYS2 on Windows uses `pacman`;
+cross-compiling from Fedora Linux uses `dnf`. Choose the instructions for the
+computer that will run Make; do not mix the package commands.
 
-For a first Windows build, install MSYS2 and open its **UCRT64** terminal.
-Install a matching compiler, GNU Make, `pkg-config`, and SDL3 development
-package:
+## Build on Windows with MSYS2
+
+This path is for a Windows computer. Open the **UCRT64** terminal installed by
+MSYS2, then use MSYS2's `pacman` package manager to install a matching
+compiler, GNU Make, `pkg-config`, and SDL3 development package. Run this
+command inside that terminal, not PowerShell or Command Prompt:
 
 ```sh
 pacman -S --needed make mingw-w64-ucrt-x86_64-gcc \
@@ -26,14 +31,12 @@ make -C examples/hello-sdl3 -j8 run PLATFORM=windows EXE=.exe
 Keep the compiler, headers, libraries, and DLLs in the same MSYS2 environment.
 Do not mix UCRT64 files with MINGW64 or MSVC libraries.
 
-## The compiler must target Windows
+## Cross-compile from Fedora Linux
 
-When building on Linux for Windows, install a MinGW-w64 C compiler and the
-matching Windows SDL3 development package. The compiler translates C into
-Windows machine code; it does not turn a Linux executable into a Windows app
-after the fact.
-
-On Fedora, the package names commonly used for this setup are:
+This separate path is for a Fedora Linux computer that will produce a Windows
+executable. The compiler must target Windows; it does not turn a Linux
+executable into a Windows app after the fact. Package managers belong to the
+host system, so use Fedora's `dnf` here rather than MSYS2's `pacman`:
 
 ```sh
 sudo dnf install mingw64-gcc mingw64-SDL3 wine
