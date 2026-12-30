@@ -84,24 +84,36 @@ navigation counts all eleven pages.
 | 05-08 | Build for Linux, macOS, Windows, Android, and iOS. |
 | 09-10 | Run in a browser, then test and package a release. |
 
-The five progressive programs in the
-[repository's lessons directory]({{ site.source_repository }}/tree/{{ site.source_branch }}/examples/lessons)
-add movement, a clickable counter, saving, and text input. Open that GitHub
-directory to read its README and browse the complete source.
+The five progressive lessons add movement, a clickable counter, saving, and
+text input. Their purpose and run commands are explained in the chapters, so
+you can stay in this guide instead of opening source files in another tab.
+
+## Run examples from one local checkout
+
+A single local copy contains the runnable starter, lessons, and Make examples.
+Clone it once, then run the example Make commands from the checkout root.
+Each chapter calls out when a platform SDK command needs a different directory:
+
+```sh
+git clone https://github.com/thaolt/sdl3-field-guide.git
+cd sdl3-field-guide
+```
+
+If you prefer not to use Git, use the repository link below and choose
+**Download ZIP**, then run commands from the extracted folder.
+You do not need to browse the repository while following the lessons. If you
+want to explore the full source tree later, the
+[complete source repository]({{ site.source_repository }}) is available as an
+optional reference.
 
 ## Set up the first lab
 
 You need a C compiler, GNU Make, `pkg-config` (sometimes named `pkgconf`), and
 the SDL3 development package for your computer. The exact package name depends
 on your operating system. Chapter 1 gives installation examples and a quick
-check that the SDL3 headers and libraries are visible.
-
-The starter project is in the
-[repository's hello-sdl3 directory]({{ site.source_repository }}/tree/{{ site.source_branch }}/examples/hello-sdl3).
-Each chapter builds on ideas from that small program, so you can run it,
-change it, and compare your result with the explanations. For a complete
-multi-file GNU Make layout with shared rules and platform fragments, browse
-the [portable-make example in the repository]({{ site.source_repository }}/tree/{{ site.source_branch }}/examples/portable-make).
+check that the SDL3 headers and libraries are visible. The local checkout
+includes the starter at `examples/hello-sdl3/` and the multi-file Make lesson
+at `examples/portable-make/`.
 
 ## A note about platform builds
 

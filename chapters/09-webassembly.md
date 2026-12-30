@@ -31,6 +31,24 @@ cd /path/to/tl-sdl3-field-guide
 make -C examples/lessons web LESSON=03-counter
 ```
 
+The lesson's Makefile keeps the browser target small. `SOURCE` and `LESSON`
+are selected by the lesson name; this rule changes the compiler, SDL3 port,
+and output format for the Web build:
+
+```make
+EMCC ?= emcc
+WEB_DIR ?= build/web
+WEB_TARGET := $(WEB_DIR)/$(LESSON).html
+
+$(WEB_TARGET): $(SOURCE)
+	@mkdir -p $(@D)
+	$(EMCC) $(CFLAGS) --use-port=sdl3 \
+	    -sALLOW_MEMORY_GROWTH $< -o $@
+
+.PHONY: web
+web: $(WEB_TARGET)
+```
+
 `latest` is convenient while learning; pin a specific Emscripten release when
 you need repeatable release builds.
 

@@ -15,31 +15,30 @@ By the end of this lab, you will have compiled a real SDL3 application. It opens
 a resizable window, draws a colored panel, and changes the panel color when you
 click or press Space.
 
-The complete source lives in
-[`examples/hello-sdl3/src/main.c`]({{ site.source_repository }}/blob/{{ site.source_branch }}/examples/hello-sdl3/src/main.c).
-Its Makefile is
-[`examples/hello-sdl3/Makefile`]({{ site.source_repository }}/blob/{{ site.source_branch }}/examples/hello-sdl3/Makefile).
-You do not need to type a large program before seeing your first result.
+The local checkout has a runnable version in `examples/hello-sdl3/`. The
+short examples below show the important ideas here; you do not need to open a
+source file in another tab.
 
 ## Continue with the five runnable lessons
 
-After trying the colored panel, run the small programs in
-[`examples/lessons/`]({{ site.source_repository }}/tree/{{ site.source_branch }}/examples/lessons).
-Each file is a complete application; `LESSON` selects which one Make builds:
+After trying the colored panel, use `LESSON` to select one small program from
+the local checkout:
 
 ```sh
-make -C examples/lessons list
-make -C examples/lessons run LESSON=01-window
-make -C examples/lessons run LESSON=02-move
-make -C examples/lessons run LESSON=03-counter
-make -C examples/lessons run LESSON=04-save
-make -C examples/lessons run LESSON=05-text
+make -C examples/lessons -j8 run LESSON=01-window
 ```
 
-The sequence opens a window, moves a square, adds a clickable counter, saves
-the count, and accepts text. Lessons 1-5 use SDL3's callback entry points so
-you can focus on one new behavior at a time. Chapter 2 explains how those
-callbacks fit the SDL event loop.
+| Lesson | New behavior |
+| --- | --- |
+| `01-window` | Open and draw in a window |
+| `02-move` | Move a square with keyboard input |
+| `03-counter` | Change a counter with a click |
+| `04-save` | Save and reload a value |
+| `05-text` | Accept committed text input |
+
+Change the `LESSON` value to run another step. Each lesson is a complete
+program using SDL3's callback entry points; Chapter 2 explains how the
+callbacks fit the event loop.
 
 ## Install the desktop tools
 
@@ -76,28 +75,55 @@ non-standard SDL3 installation before editing the Makefile.
 
 ## Build and run the lab
 
-From the repository root, enter the example and build it:
+From the repository root, build and run it:
 
 ```sh
-cd examples/hello-sdl3
-make -j8
-make run
+make -C examples/hello-sdl3 -j8
+make -C examples/hello-sdl3 -j8 run
 ```
 
 You should see a dark window with a large colored panel. Click in the window or
 press **Space** to cycle colors. **Escape** or the window's close button quits.
 Resize the window and notice that the panel changes size with it.
 
-The build puts the executable in `build/native/hello-sdl3`. The source stays in
-`src/`; generated files do not get mixed in with your C source.
+The build puts the executable in
+`examples/hello-sdl3/build/native/hello-sdl3`. Generated files stay separate
+from the source.
 
-## Read the starter before changing it
+## How the first window is created
 
-Find these pieces in `src/main.c`:
+Inside `main()`, first initialize SDL. Then create the window and renderer
+together; if creation fails, check SDL's error and release any partially
+created handles:
+
+```c
+/* Inside main(), after #include <SDL3/SDL.h>. */
+if (!SDL_Init(SDL_INIT_VIDEO)) {
+    SDL_Log("SDL_Init failed: %s", SDL_GetError());
+    return 1;
+}
+
+SDL_Window *window = NULL;
+SDL_Renderer *renderer = NULL;
+if (!SDL_CreateWindowAndRenderer(
+        "Hello SDL3", 720, 440,
+        SDL_WINDOW_RESIZABLE | SDL_WINDOW_HIGH_PIXEL_DENSITY,
+        &window, &renderer)) {
+    SDL_Log("Window setup failed: %s", SDL_GetError());
+    if (renderer) SDL_DestroyRenderer(renderer);
+    if (window) SDL_DestroyWindow(window);
+    SDL_Quit();
+    return 1;
+}
+```
+
+The complete runnable starter also checks events, draws the colored panel, and
+cleans up when the user closes the window. The important calls are:
 
 - `SDL_Init(SDL_INIT_VIDEO)` starts SDL's video system.
 - `SDL_CreateWindowAndRenderer(...)` creates a window and a renderer together.
-- `SDL_PollEvent(...)` reads queued input and window events.
+- `SDL_PollEvent(...)` reads queued input and window events; Chapter 2 shows a
+  small event-handling example.
 - `SDL_RenderClear`, `SDL_RenderFillRect`, and `SDL_RenderPresent` draw and show a frame.
 - `SDL_DestroyRenderer`, `SDL_DestroyWindow`, and `SDL_Quit` release resources.
 
@@ -105,6 +131,28 @@ SDL3 functions that can fail generally return a success value. When one fails,
 the example prints `SDL_GetError()` while handling that failure. Do not copy an
 SDL2 tutorial blindly: SDL3 changed several function signatures, return values,
 and event names.
+
+## Two values shape the demo
+
+The click and Space handlers advance this color list:
+
+```c
+static const SDL_Color colors[] = {
+    { 230, 111,  81, 255 },
+    {  42, 157, 143, 255 },
+    { 233, 196, 106, 255 },
+};
+```
+
+The panel uses renderer-output pixels, so it stays centered and proportional
+when the window changes size:
+
+```c
+const SDL_FRect panel = {
+    output_width * 0.2f, output_height * 0.2f,
+    output_width * 0.6f, output_height * 0.6f,
+};
+```
 
 ## Try it yourself
 

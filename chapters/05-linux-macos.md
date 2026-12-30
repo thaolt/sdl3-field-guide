@@ -66,6 +66,30 @@ gmake -C examples/hello-sdl3 -j8 PLATFORM=macos
 gmake -C examples/hello-sdl3 -j8 run PLATFORM=macos
 ```
 
+The multi-platform Make example keeps the host-specific choices in small
+fragments. These excerpts select the host compiler and ask the same shared
+SDL3 `pkg-config` rules for flags:
+
+```make
+# mk/linux.mk
+CC ?= cc
+PKG_CONFIG ?= pkg-config
+ARCH ?= $(shell uname -m)
+include mk/pkg-config-sdl.mk
+
+# mk/macos.mk
+ifeq ($(origin CC),default)
+CC := clang
+endif
+PKG_CONFIG ?= pkg-config
+ARCH ?= $(shell uname -m)
+include mk/pkg-config-sdl.mk
+```
+
+On macOS, the `ifeq` block chooses Apple Clang only when the user did not
+provide another compiler on the command line. The common rules still build the
+same application sources.
+
 The same C source can build on Linux and macOS, but SDL3 may be installed as a
 framework or library in a different prefix. Let `pkg-config` provide the
 compile and link flags instead of hard-coding Homebrew's current directory.

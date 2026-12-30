@@ -20,38 +20,51 @@ A small project can begin with:
 
 ```text
 examples/portable-make/
-  Makefile
-  mk/
-    common.mk
-    pkg-config-sdl.mk
-    linux.mk
-    macos.mk
-    windows.mk
-    web.mk
-  src/
-    main.c
-    app.c
-    app.h
-    palette_model.c
-    palette_model.h
-  tests/
-    test_palette_model.c
-  build/
-    <platform>/<architecture>/<configuration>/
-    tests/test-palette-model
+  Makefile                  choose the platform
+  mk/                       shared rules and platform settings
+  src/                      shared C application
+  build/<platform>/<arch>/<configuration>/
 ```
 
-This is a working example, not just a proposed folder tree. Read its
-[`README.md`]({{ site.source_repository }}/blob/{{ site.source_branch }}/examples/portable-make/README.md),
-top-level [`Makefile`]({{ site.source_repository }}/blob/{{ site.source_branch }}/examples/portable-make/Makefile),
-and shared [`common.mk`]({{ site.source_repository }}/blob/{{ site.source_branch }}/examples/portable-make/mk/common.mk).
-The platform fragments change the compiler, SDL3 flags, artifact name, and run
-command; they do not duplicate the application source list or object rules.
+In the local checkout, `examples/portable-make/` is a working version of this
+layout. Keep platform settings in `mk/`, application code in `src/`, and
+generated files under `build/`; students can follow the Make fragments in the
+previous chapter without opening them in a separate browser tab.
 
 Do not create more folders before they solve a problem. The important habit is
 to keep source, platform build rules, and generated files recognizable. The
 example keeps every output under a platform/architecture/configuration path,
 so a Windows object can never be mistaken for a Linux object.
+
+The shared Make rules express that separation with two variables:
+
+```make
+BUILD_DIR ?= build/$(PLATFORM)/$(ARCH)/$(CONFIG)
+TARGET ?= $(BUILD_DIR)/$(APP)$(EXE)
+```
+
+For example, a Linux debug build and a Windows release build get different
+object folders as well as different executable names.
+
+The shared Makefile gives every platform the same `all` and `run` actions,
+then compiles each source file into that selected folder:
+
+```make
+.PHONY: all run
+all: $(TARGET)
+run: $(TARGET) $(RUN_PREREQUISITES)
+	$(RUN_COMMAND)
+
+$(BUILD_DIR)/obj/%.o: src/%.c
+	@mkdir -p $(@D)
+	$(CC) $(CPPFLAGS) -Isrc $(SDL_CFLAGS) $(CFLAGS) $(APP_CFLAGS) \
+	    -MMD -MP -MF $(@:.o=.d) -c $< -o $@
+```
+
+`%` matches the source-file name, so `src/menu.c` becomes
+`build/<platform>/<arch>/<configuration>/obj/menu.o`. The platform fragment
+supplies `CC` and the SDL3 flags; this shared recipe does not need to know
+which operating system it is building for.
 
 Put related data in one application-state structure instead of starting with
 many unrelated globals. Keep model values (such as a counter or open document)
@@ -77,11 +90,9 @@ typedef struct {
 
 As the program grows, move model operations into ordinary C functions that do
 not need a window; those functions can be tested without starting SDL.
-In the example,
-[`palette_model.c`]({{ site.source_repository }}/blob/{{ site.source_branch }}/examples/portable-make/src/palette_model.c)
-contains the color-cycle rule and has no SDL dependency. Run
-`make -C examples/portable-make test-model` to check its initial value and
-wrap-around behavior without opening a window.
+The local Make example keeps its color-cycle rule in plain C, separate from
+the SDL calls that draw the result. Chapter 10 shows an optional one-command
+check of this separation.
 
 ## Screen sizes and pixel density
 
@@ -226,7 +237,5 @@ do not expect a texture handle to remain valid forever.
 2. Add one persistent setting under `SDL_GetPrefPath()` and make sure asset
    loading does not depend on which directory the user launched the program
    from.
-3. Separately, run `make -C examples/portable-make test-model`, then read
-   `examples/portable-make/src/palette_model.c` and
-   `examples/portable-make/tests/test_palette_model.c`. Change the model rule,
-   update the test, and run it again.
+3. Trace a click from the event that changes application data to the renderer
+   calls that display it. Identify which data should survive a renderer reset.

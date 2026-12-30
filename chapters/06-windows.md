@@ -47,17 +47,33 @@ x86-64 Fedora MinGW package it is typically
 `x86_64-w64-mingw32-pkg-config`. It must describe the Windows SDL3 package,
 not your Linux SDL3 installation.
 
-Build the starter executable from its directory:
+The multi-file example keeps the Windows compiler and package settings in a
+Makefile fragment:
 
-```sh
-make -j8 \
-    CC=x86_64-w64-mingw32-gcc \
-    PKG_CONFIG=x86_64-w64-mingw32-pkg-config \
-    PLATFORM=windows EXE=.exe
+```make
+# mk/windows.mk
+ifeq ($(origin CC),default)
+CC := x86_64-w64-mingw32-gcc
+endif
+PKG_CONFIG ?= x86_64-w64-mingw32-pkg-config
+ARCH ?= x86_64
+EXE := .exe
+
+SDL_PREFIX := $(shell $(PKG_CONFIG) --variable=prefix sdl3)
+SDL_DLL ?= $(SDL_PREFIX)/bin/SDL3.dll
+PACKAGE_COMMAND = cp "$(SDL_DLL)" "$(BUILD_DIR)/"
 ```
 
-The result is `build/windows/hello-sdl3.exe`. The `PLATFORM` setting keeps
-Windows object files separate from Linux ones.
+The shared Make rules use these variables to build a Windows executable and
+copy `SDL3.dll` beside it. From the repository root, build and stage the sample:
+
+```sh
+make -C examples/portable-make -j8 PLATFORM=windows package
+```
+
+The result is `examples/portable-make/build/windows/x86_64/debug/portable-demo.exe`
+with `SDL3.dll` in the same directory. The platform and architecture settings
+keep Windows object files separate from Linux ones.
 
 ## Include the runtime DLLs
 
@@ -65,7 +81,8 @@ SDL3 on Windows is commonly delivered as `SDL3.dll`. A target machine needs
 that DLL beside the executable or in a directory on its DLL search path. Some
 MinGW builds also need compiler runtime DLLs.
 
-Ask the target `pkg-config` installation where its SDL3 prefix is:
+If you need to locate or manually stage the SDL runtime, ask target
+`pkg-config` where its SDL3 prefix is:
 
 ```sh
 x86_64-w64-mingw32-pkg-config --variable=prefix sdl3
@@ -78,7 +95,9 @@ SDL shared library or a DLL built for a different architecture.
 Inspect the executable's imports to see what it expects at startup:
 
 ```sh
-objdump -p build/windows/hello-sdl3.exe | grep "DLL Name"
+x86_64-w64-mingw32-objdump -p \
+    examples/portable-make/build/windows/x86_64/debug/portable-demo.exe \
+    | grep "DLL Name"
 ```
 
 An executable that starts on the developer's machine may still be missing a
