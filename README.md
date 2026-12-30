@@ -13,6 +13,11 @@ the differences between desktop, mobile, and browser targets.
 Start at [the handbook home page](index.md), then follow the numbered chapters.
 The complete, runnable starter project is in
 [`examples/hello-sdl3`](examples/hello-sdl3/).
+Five additional runnable programs live in
+[`examples/lessons`](examples/lessons/); `LESSON=01-window` through
+`LESSON=05-text` selects one step at a time.
+The complete multi-file Makefile example is in
+[`examples/portable-make`](examples/portable-make/).
 
 ## Preview locally
 

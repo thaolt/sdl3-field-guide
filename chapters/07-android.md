@@ -20,6 +20,24 @@ Install a JDK, Android SDK, Android NDK, GNU Make, and the platform/build tools
 required by your selected SDL3 version. Make should orchestrate these tools;
 it should not compile Android code with the host's ordinary `gcc`.
 
+An APK contains more than the C executable. A typical package has an Android
+manifest, SDL's Java activity, and matching native libraries for each ABI:
+
+```text
+app.apk
+  AndroidManifest.xml
+  classes.dex                 SDL activity and app Java glue
+  lib/arm64-v8a/libSDL3.so
+  lib/arm64-v8a/libmain.so
+  lib/x86_64/libSDL3.so       optional emulator ABI
+  lib/x86_64/libmain.so
+  assets/                     read-only app resources
+```
+
+The activity/JNI glue and the SDL native library must come from compatible SDL3
+revisions. Start from SDL's current Android project or generator rather than
+writing a custom activity and JNI bridge from scratch.
+
 ## Build in separate steps
 
 A maintainable Make-based Android build has targets with clear jobs, for
@@ -41,12 +59,22 @@ Choose the Android ABIs you intend to support, such as `arm64-v8a` and
 ABI and packaged together. A library for one ABI cannot be loaded by a device
 using another.
 
+With an `ndk-build` project, `Android.mk` describes native modules and
+`Application.mk` selects the ABI list and minimum Android API. GNU Make can
+invoke `ndk-build` for those libraries, then invoke the SDL Android host
+project's Gradle wrapper to assemble the APK. Keep one documented path so the
+native libraries and Java glue do not silently use different SDL versions.
+
 After building, connect a device with USB or wireless debugging enabled:
 
 ```sh
 adb devices
 adb install -r path/to/your-debug.apk
+adb shell monkey -p com.example.app 1
+adb logcat -s SDL AndroidRuntime
 ```
+
+Replace `com.example.app` with your application's actual package identifier.
 
 If more than one device is listed, select the intended one with `adb -s
 DEVICE_ID ...` or the corresponding Make variable. Use `adb logcat` to inspect
@@ -65,12 +93,18 @@ startup failures and SDL log output.
   explain why before requesting them.
 - Use the app's private data directory for private files rather than assuming
   the process can write to an arbitrary shared path.
+- Verify every packaged ABI and current Android page-size compatibility before
+  release. Request runtime permissions only when a feature needs them; do not
+  copy broad permissions from a template.
 
 ## Verify a package, not just a compile
 
 Run the APK on at least one real device if possible. Check touch, rotation,
 keyboard composition, app pause/resume, and the ABI used by the device. An
 emulator is useful, but it may not behave like a phone's GPU or input method.
+Try both an ARM64 device and an x86_64 emulator when you ship both ABIs. Test
+the real on-screen keyboard and at least one non-English input method; a
+simulator's hardware keyboard does not test IME composition.
 
 See the official
 [SDL Android build notes](https://github.com/libsdl-org/SDL/blob/main/docs/README-android.md)

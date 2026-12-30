@@ -15,6 +15,8 @@ plugins:
 markdown: kramdown
 permalink: pretty
 baseurl: /sdl3-field-guide
+source_repository: https://github.com/thaolt/sdl3-field-guide
+source_branch: master
 
 exclude:
   - README.md
@@ -23,3 +25,6 @@ exclude:
   - vendor
   - .git
   - build
+  - examples/hello-sdl3/build
+  - examples/lessons/build
+  - examples/portable-make/build

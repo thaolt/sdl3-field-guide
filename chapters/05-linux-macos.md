@@ -30,7 +30,17 @@ The compile step needs headers; the final executable also needs the SDL3
 runtime shared library at run time. A successful link does not prove that the
 runtime library is installed or discoverable. Linux distribution packages
 usually manage that dependency for users; if you ship a bundle, choose and
-test an explicit library layout and launch path.
+test an explicit library layout and launch path. Inspect the executable's
+runtime dependencies before packaging:
+
+```sh
+ldd examples/hello-sdl3/build/native/hello-sdl3
+readelf -d examples/hello-sdl3/build/native/hello-sdl3
+```
+
+Build against the oldest Linux runtime baseline you intend to support. Test
+the staged package on a clean machine that does not already have your
+development libraries installed.
 
 ## macOS: use GNU Make by its installed name
 
@@ -53,6 +63,18 @@ gmake -C examples/hello-sdl3 -j8 run
 The same C source can build on Linux and macOS, but SDL3 may be installed as a
 framework or library in a different prefix. Let `pkg-config` provide the
 compile and link flags instead of hard-coding Homebrew's current directory.
+Check the output architecture and linked libraries with:
+
+```sh
+file examples/hello-sdl3/build/native/hello-sdl3
+otool -L examples/hello-sdl3/build/native/hello-sdl3
+```
+
+For distribution, place the executable under
+`Demo.app/Contents/MacOS/`, include an `Info.plist`, and put required
+resources/frameworks inside the bundle. Universal builds need every bundled
+library to contain the architectures you ship. Sign nested libraries before
+the app, then follow Apple's notarization process for downloadable releases.
 
 ## Package and test on the actual desktop
 

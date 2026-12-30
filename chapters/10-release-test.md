@@ -22,6 +22,19 @@ There are several separate questions:
 
 A green compiler exit code answers only the first few questions.
 
+## Record the version and the evidence
+
+The runnable examples use SDL3 APIs available since SDL 3.2.0 and were built
+locally against SDL 3.4.22. The desktop examples were built and smoke-tested
+here; the Android, iOS, and browser recipes still need their target SDKs,
+devices, and browsers to verify them. Keep those claims separate. If you use
+an API newer than your baseline, check its `Since` version in the SDL
+documentation and update every target deliberately.
+
+Pin an exact SDL release or source revision for a release build. Android's SDL
+Java activity and native `libSDL3.so` should use compatible revisions. Also
+record the compiler, SDK/NDK version, architecture, and artifact tested.
+
 ## Keep a small test matrix
 
 For every platform you claim to support, write down the machine and checks you
@@ -40,6 +53,11 @@ Record what you did and what remains untested. An emulator, simulator, or Wine
 is useful, but label those results clearly instead of reporting them as native
 device testing.
 
+Test in layers: pure application/model functions without SDL, rendering
+behavior with known input and output, and then platform-specific startup,
+events, lifecycle, and storage. A screenshot or successful compile alone
+cannot verify all three.
+
 ## Make the build repeatable
 
 - Put every generated object, dependency file, executable, and package under a
@@ -48,6 +66,8 @@ device testing.
   simulator/device variants.
 - Keep third-party SDL3 runtime files with the package or document the runtime
   dependency precisely.
+- Static linking does not remove operating-system frameworks, graphics drivers,
+  or the target's C runtime requirements.
 - Give every platform a clear `make` target that calls the correct SDK tools.
 - Make `clean` remove only generated build output. Do not put signing keys,
   personal files, or source assets inside a folder that the clean target removes.

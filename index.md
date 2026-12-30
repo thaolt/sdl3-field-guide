@@ -20,6 +20,45 @@ You do not need a UI framework or a build-system background.
 
 <p><a href="{{ '/chapters/01-first-window/' | relative_url }}">Start Chapter 1: Build your first window</a></p>
 
+## The portability model
+
+Keep your application state and rules in C. SDL3 connects that application to
+windows, rendering, events, input, audio, and files. Each target still needs
+its own compiler and package.
+
+<div class="diagram">
+  <div class="layer core">
+    <strong>Application C code</strong>
+    <span>state · layout · input · rules</span>
+  </div>
+  <div class="stem"></div>
+  <div class="layer sdl">
+    <strong>SDL3</strong>
+    <span>windows · rendering · events · audio · files</span>
+  </div>
+  <div class="stem"></div>
+  <div class="targets">
+    <div>Linux<small>ELF program</small></div>
+    <div>Windows<small>EXE + DLLs</small></div>
+    <div>macOS<small>.app bundle</small></div>
+    <div>Android<small>APK / AAB</small></div>
+    <div>iOS<small>signed app</small></div>
+    <div>Web<small>HTML + JS + Wasm</small></div>
+  </div>
+</div>
+
+One source tree does not mean one binary. Keep platform startup and packaging
+at the edges; don't scatter operating-system checks through every C file.
+
+| Target | Build tools | Release artifact | Check before shipping |
+| --- | --- | --- | --- |
+| Linux | GCC or Clang, GNU Make | executable + SDL3 runtime | launch on a clean supported system |
+| Windows | MinGW-w64, GNU Make | `.exe` + matching DLLs | run on native Windows without developer tools |
+| macOS | Apple Clang, GNU Make (`gmake`) | signed `.app` or disk image | inspect linked libraries and signing |
+| Android | Android NDK, JDK, Gradle | APK / AAB with native libraries per ABI | install and test on a device |
+| iOS | Xcode SDK, `xcrun`, GNU Make | simulator app or signed device app | distinguish simulator from device signing |
+| Web | Emscripten SDK | HTML + JavaScript + WebAssembly | serve over HTTP(S) and test browser storage |
+
 ## What you will learn
 
 - Write a small SDL3 C program and understand its setup, event, render, and cleanup steps.
@@ -32,12 +71,15 @@ You do not need a UI framework or a build-system background.
 
 | Chapters | What you will do |
 | --- | --- |
-| 1-2 | Build a window, draw a shape, and learn the SDL event loop. |
-| 3-4 | Read the Makefile and make application choices that survive different screens and input devices. |
-| 5-6 | Build for Linux, macOS, and Windows. |
-| 7-8 | Learn what changes for Android and iOS. |
-| 9 | Compile to WebAssembly and run inside a browser. |
-| 10 | Package, test, and troubleshoot a release. |
+| 01-02 | Build a window, then learn events, rendering, and SDL's application callbacks. |
+| 03-04 | Understand GNU Make and keep your C code portable across screens and input devices. |
+| 05-08 | Build for Linux, macOS, Windows, Android, and iOS. |
+| 09-10 | Run in a browser, then test and package a release. |
+
+The five progressive programs in the
+[repository's lessons directory]({{ site.source_repository }}/tree/{{ site.source_branch }}/examples/lessons)
+add movement, a clickable counter, saving, and text input. Open that GitHub
+directory to read its README and browse the complete source.
 
 ## Set up the first lab
 
@@ -46,10 +88,12 @@ the SDL3 development package for your computer. The exact package name depends
 on your operating system. Chapter 1 gives installation examples and a quick
 check that the SDL3 headers and libraries are visible.
 
-The starter project is under
-[`examples/hello-sdl3/`](examples/hello-sdl3/). Each chapter builds on ideas
-from that same small program, so you can run it, change it, and compare your
-result with the explanations.
+The starter project is in the
+[repository's hello-sdl3 directory]({{ site.source_repository }}/tree/{{ site.source_branch }}/examples/hello-sdl3).
+Each chapter builds on ideas from that small program, so you can run it,
+change it, and compare your result with the explanations. For a complete
+multi-file GNU Make layout with shared rules and platform fragments, browse
+the [portable-make example in the repository]({{ site.source_repository }}/tree/{{ site.source_branch }}/examples/portable-make).
 
 ## A note about platform builds
 
@@ -62,3 +106,11 @@ The guide keeps the C application and GNU Make at the center. Where a platform
 needs its official SDK, Make will call that SDK's compiler or packaging tools.
 The CMake build system is an advanced alternative you can research separately;
 it is not used in these lessons.
+
+## Version and testing note
+
+The examples use SDL3 APIs available since SDL 3.2.0 and were built locally
+against SDL 3.4.22. Desktop execution is tested here; mobile and browser
+chapters describe target-specific recipes that still need testing with your
+own SDK, device, and browser. Treat each platform's test table as a record of
+what you actually ran, not a promise that every recipe works on every machine.

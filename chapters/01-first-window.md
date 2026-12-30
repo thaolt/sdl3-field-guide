@@ -16,10 +16,30 @@ a resizable window, draws a colored panel, and changes the panel color when you
 click or press Space.
 
 The complete source lives in
-[`examples/hello-sdl3/src/main.c`]({{ '/examples/hello-sdl3/src/main.c' | relative_url }}).
+[`examples/hello-sdl3/src/main.c`]({{ site.source_repository }}/blob/{{ site.source_branch }}/examples/hello-sdl3/src/main.c).
 Its Makefile is
-[`examples/hello-sdl3/Makefile`]({{ '/examples/hello-sdl3/Makefile' | relative_url }}).
+[`examples/hello-sdl3/Makefile`]({{ site.source_repository }}/blob/{{ site.source_branch }}/examples/hello-sdl3/Makefile).
 You do not need to type a large program before seeing your first result.
+
+## Continue with the five runnable lessons
+
+After trying the colored panel, run the small programs in
+[`examples/lessons/`]({{ site.source_repository }}/tree/{{ site.source_branch }}/examples/lessons).
+Each file is a complete application; `LESSON` selects which one Make builds:
+
+```sh
+make -C examples/lessons list
+make -C examples/lessons run LESSON=01-window
+make -C examples/lessons run LESSON=02-move
+make -C examples/lessons run LESSON=03-counter
+make -C examples/lessons run LESSON=04-save
+make -C examples/lessons run LESSON=05-text
+```
+
+The sequence opens a window, moves a square, adds a clickable counter, saves
+the count, and accepts text. Lessons 1-5 use SDL3's callback entry points so
+you can focus on one new behavior at a time. Chapter 2 explains how those
+callbacks fit the SDL event loop.
 
 ## Install the desktop tools
 

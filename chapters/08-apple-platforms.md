@@ -20,6 +20,14 @@ version. A platform Makefile can select the SDK, call `xcrun --sdk ... clang`
 or `xcodebuild`, and assemble the compiled program with the SDL framework and
 an `Info.plist` into an `.app` bundle.
 
+List and boot a simulator with Xcode's tools:
+
+```sh
+xcrun simctl list devices available
+xcrun simctl boot <simulator-udid>
+open -a Simulator
+```
+
 The Make target names are project choices, not universal SDL commands. A
 project might expose targets such as:
 
@@ -33,6 +41,11 @@ Use the names and settings actually defined by your Makefile. Keep simulator
 and device outputs in separate directories: their CPU targets and SDKs differ,
 even if both builds use the same C source.
 
+An SDL framework built for `iphonesimulator` cannot be linked into an
+`iphoneos` build, and the reverse is also true. Select the matching SDK and
+architecture as a pair; do not infer that a simulator success proves the
+physical-device build works.
+
 ## Simulator and device are different checks
 
 A simulator build is a convenient way to check layout and basic interactions.
@@ -45,6 +58,12 @@ Check the safe area around the status bar, notches, and home indicator. Test
 rotation, touch gestures, the on-screen keyboard, text composition, and
 accessibility text sizes. A Mac hardware keyboard connected to the simulator
 is not a substitute for testing the on-screen keyboard and input method.
+
+For a connected device, check the signing identity and device list with
+`security find-identity -v -p codesigning` and `xcrun devicectl list devices`.
+Device installation requires a compatible team, bundle identifier,
+provisioning profile, and entitlements. Simulator ad-hoc signing is not a
+replacement for a distribution archive.
 
 ## Keep the shared C code boring
 

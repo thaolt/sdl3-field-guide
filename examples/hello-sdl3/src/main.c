@@ -1,4 +1,5 @@
 #include <SDL3/SDL.h>
+#include <SDL3/SDL_main.h>
 
 #include <stdbool.h>
 #include <stddef.h>
@@ -34,7 +35,8 @@ int main(int argc, char **argv)
     SDL_Window *window = NULL;
     SDL_Renderer *renderer = NULL;
     if (!SDL_CreateWindowAndRenderer("SDL3 Field Guide - Hello Window",
-                                     720, 440, SDL_WINDOW_RESIZABLE,
+                                     720, 440,
+                                     SDL_WINDOW_RESIZABLE | SDL_WINDOW_HIGH_PIXEL_DENSITY,
                                      &window, &renderer)) {
         log_error("SDL_CreateWindowAndRenderer");
         if (renderer) SDL_DestroyRenderer(renderer);

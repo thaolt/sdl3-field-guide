@@ -98,6 +98,54 @@ For a project with several files, add one object rule per C source and include
 all generated `.d` files. Keep recipes for packaging in platform-specific
 Makefile fragments, while sharing the common C compilation rules.
 
+## Study the complete multi-file example
+
+The earlier fragments explain individual Make ideas. The full
+[`examples/portable-make`]({{ site.source_repository }}/tree/{{ site.source_branch }}/examples/portable-make)
+project puts them together: a top-level dispatcher, shared compile/link rules,
+a shared SDL3 `pkg-config` fragment, and one small file for each supported
+toolchain.
+You can inspect its actual
+[`Makefile`]({{ site.source_repository }}/blob/{{ site.source_branch }}/examples/portable-make/Makefile),
+[`common.mk`]({{ site.source_repository }}/blob/{{ site.source_branch }}/examples/portable-make/mk/common.mk),
+[`windows.mk`]({{ site.source_repository }}/blob/{{ site.source_branch }}/examples/portable-make/mk/windows.mk),
+and [`web.mk`]({{ site.source_repository }}/blob/{{ site.source_branch }}/examples/portable-make/mk/web.mk).
+
+```text
+examples/portable-make/
+  Makefile
+  mk/
+    common.mk
+    pkg-config-sdl.mk
+    linux.mk
+    macos.mk
+    windows.mk
+    web.mk
+  src/
+    main.c
+    app.c
+    app.h
+```
+
+Build and inspect the configuration from the repository root:
+
+```sh
+make -C examples/portable-make -j8 info
+make -C examples/portable-make -j8
+make -C examples/portable-make -j8 run
+make -C examples/portable-make -n PLATFORM=web
+```
+
+`mk/common.mk` owns the source list, output paths, object rules, generated
+header dependencies, and shared `all`, `run`, `info`, and `clean` targets.
+`mk/linux.mk` and `mk/macos.mk` use the host SDL3 `pkg-config`; `mk/windows.mk`
+selects a Windows compiler and target `pkg-config`; `mk/web.mk` uses `emcc` and
+the SDL3 Emscripten port. All targets use the same `src/` files. The actual
+commands and prerequisites are in the example README.
+Android and iOS also share those C files, but their activity/app-bundle
+projects and SDK packaging steps need their own Make wrappers, as Chapters 7
+and 8 explain; a desktop link rule cannot create an APK or signed iOS app.
+
 ## Grow the Makefile in small steps
 
 1. Add a new `.c` file and make sure it is compiled and linked.
@@ -116,3 +164,22 @@ own, not as a prerequisite for these lessons.
 Open `examples/hello-sdl3/Makefile`. Change the default build directory, rebuild,
 then inspect it with `find build -type f`. Add a second source file and update
 the build rules so editing either source causes the executable to relink.
+
+Then try the lesson selector:
+
+```sh
+make -C examples/lessons list
+make -C examples/lessons run LESSON=03-counter
+```
+
+`LESSON` changes the source and output name; generated objects stay under
+`examples/lessons/build/<platform>/`. The `web` target uses `emcc` and
+Emscripten's SDL3 port instead of host `pkg-config` flags:
+
+```sh
+make -C examples/lessons web LESSON=03-counter
+```
+
+Compile each target with the matching toolchain and keep its output separate.
+Make does not notice that you changed compilers or flags if it can reuse the
+same object file.

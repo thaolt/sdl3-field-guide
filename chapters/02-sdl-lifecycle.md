@@ -18,9 +18,53 @@ A small SDL3 program follows a simple rhythm:
 3. **Update and draw** the current frame.
 4. **Release resources** when the program is asked to stop.
 
-The loop in the starter app keeps the window responsive by checking all pending
-events before drawing. If you handle only one event per frame, a busy queue can
-make input feel delayed.
+The `hello-sdl3` starter shows the familiar `main` plus `SDL_PollEvent` loop.
+It keeps the window responsive by checking all pending events before drawing.
+If you handle only one event per frame, a busy queue can make input feel
+delayed. The five progressive lessons use SDL3's optional callback entry
+points, which let SDL own the outer loop.
+
+## Let SDL drive the outer loop when it helps
+
+Include `SDL_main.h` once in the source file that defines the entry point. To
+use callbacks, define `SDL_MAIN_USE_CALLBACKS` before that include and do not
+write your own `main` function:
+
+```c
+#define SDL_MAIN_USE_CALLBACKS 1
+#include <SDL3/SDL.h>
+#include <SDL3/SDL_main.h>
+
+SDL_AppResult SDL_AppInit(void **appstate, int argc, char *argv[]);
+SDL_AppResult SDL_AppEvent(void *appstate, SDL_Event *event);
+SDL_AppResult SDL_AppIterate(void *appstate);
+void SDL_AppQuit(void *appstate, SDL_AppResult result);
+```
+
+- `SDL_AppInit` initializes SDL, allocates an application-state structure, and
+  creates the first window. Store the state pointer before later startup work
+  so partial setup can still be cleaned up.
+- `SDL_AppEvent` handles one event and returns promptly.
+- `SDL_AppIterate` performs one update/draw step. It is not another place for
+  an infinite loop or `SDL_PollEvent`.
+- `SDL_AppQuit` releases your resources. SDL calls `SDL_Quit()` after this
+  callback, so the example does not call it a second time.
+
+Return `SDL_APP_CONTINUE` to keep running, `SDL_APP_SUCCESS` to finish normally,
+or `SDL_APP_FAILURE` when startup or an important operation fails. SDL calls
+`SDL_AppQuit` during normal shutdown, including when `SDL_AppInit` requests
+termination, so cleanup must tolerate partially initialized handles.
+
+Callbacks are not a shortcut around thread safety. SDL normally delivers its
+own events serially, but an event pushed by another thread can cause
+`SDL_AppEvent` to run concurrently with iteration or shutdown. The lessons
+have no worker threads. If you later use `SDL_PushEvent` from workers, protect
+shared state and never call renderer functions from those workers.
+
+The callback model is a good fit when SDL must coordinate a platform's main
+loop, especially on mobile and in a browser. A classic `main` loop remains
+useful for learning and desktop tools. Pick one entry-point model for a target;
+do not combine a callback loop with a second private event loop.
 
 ## Events tell you what happened
 
@@ -77,10 +121,18 @@ often inserts the same character twice and fails for international input.
 Password fields need the same care: display masking is not a replacement for
 protecting saved data or network traffic.
 
+The text lesson shows committed and composing text separately. Its deletion
+example removes one UTF-8 code point, not necessarily one visible character:
+an accented letter can contain multiple code points, and emoji can join
+several code points into one displayed symbol. A production editor needs
+Unicode-aware cursor movement and deletion. `SDL_RenderDebugText` is an
+ASCII-oriented learning aid, not a production font or text-layout engine.
+
 ## A frame is a complete picture
 
 For the starter, each loop iteration clears the renderer, fills a rectangle,
-and presents the finished image. `SDL_RenderPresent` is the point at which the
+and presents the finished image. In callback mode, that work happens once per
+call to `SDL_AppIterate`. `SDL_RenderPresent` is the point at which the
 completed frame is shown. Do not assume that the rendering backend is the same
 on every computer; SDL may use a different renderer driver on another device.
 
@@ -99,8 +151,9 @@ otherwise it runs at a different speed on a fast and a slow computer.
 Renderer vertical synchronization may already pace frames. Avoid adding a
 large fixed delay on top of it without measuring, or the application can feel
 needlessly slow. If no animation is active, an event-waiting approach can save
-power. On a browser target, the main thread must also yield often enough for
-the browser to paint and deliver input.
+power. In callback mode SDL schedules the next iteration; return promptly.
+On a browser target, a callback avoids blocking the browser with a private
+infinite loop.
 
 ## Try it yourself
 

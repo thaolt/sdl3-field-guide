@@ -9,6 +9,23 @@ nav_order: 6
 permalink: /chapters/06-windows/
 ---
 
+## Build natively with MSYS2
+
+For a first Windows build, install MSYS2 and open its **UCRT64** terminal.
+Install a matching compiler, GNU Make, `pkg-config`, and SDL3 development
+package:
+
+```sh
+pacman -S --needed make mingw-w64-ucrt-x86_64-gcc \
+    mingw-w64-ucrt-x86_64-pkgconf mingw-w64-ucrt-x86_64-SDL3
+pkg-config --modversion sdl3
+make -C examples/hello-sdl3 -j8 PLATFORM=windows EXE=.exe
+make -C examples/hello-sdl3 -j8 run PLATFORM=windows EXE=.exe
+```
+
+Keep the compiler, headers, libraries, and DLLs in the same MSYS2 environment.
+Do not mix UCRT64 files with MINGW64 or MSVC libraries.
+
 ## The compiler must target Windows
 
 When building on Linux for Windows, install a MinGW-w64 C compiler and the
@@ -43,7 +60,7 @@ Windows object files separate from Linux ones.
 
 SDL3 on Windows is commonly delivered as `SDL3.dll`. A target machine needs
 that DLL beside the executable or in a directory on its DLL search path. Some
-MinGW builds also need `libwinpthread-1.dll`.
+MinGW builds also need compiler runtime DLLs.
 
 Ask the target `pkg-config` installation where its SDL3 prefix is:
 
@@ -54,6 +71,12 @@ x86_64-w64-mingw32-pkg-config --variable=prefix sdl3
 Find the SDL runtime DLL under that prefix, then copy it beside the `.exe`.
 Include any other runtime DLL reported by your toolchain. Do not copy a Linux
 SDL shared library or a DLL built for a different architecture.
+
+Inspect the executable's imports to see what it expects at startup:
+
+```sh
+objdump -p build/windows/hello-sdl3.exe | grep "DLL Name"
+```
 
 An executable that starts on the developer's machine may still be missing a
 DLL because the development environment already has it on `PATH`. Test a

@@ -19,38 +19,104 @@ scattering operating-system checks through every C file.
 A small project can begin with:
 
 ```text
-my-app/
+examples/portable-make/
   Makefile
+  mk/
+    common.mk
+    pkg-config-sdl.mk
+    linux.mk
+    macos.mk
+    windows.mk
+    web.mk
   src/
     main.c
     app.c
-  assets/
-  mk/
-    common.mk
-    linux.mk
-    windows.mk
+    app.h
   build/
+    <platform>/<architecture>/<configuration>/
 ```
 
-Do not create all these folders before they solve a problem. The important
-habit is to keep source, assets, platform build rules, and generated files
-recognizable.
+This is a working example, not just a proposed folder tree. Read its
+[`README.md`]({{ site.source_repository }}/blob/{{ site.source_branch }}/examples/portable-make/README.md),
+top-level [`Makefile`]({{ site.source_repository }}/blob/{{ site.source_branch }}/examples/portable-make/Makefile),
+and shared [`common.mk`]({{ site.source_repository }}/blob/{{ site.source_branch }}/examples/portable-make/mk/common.mk).
+The platform fragments change the compiler, SDL3 flags, artifact name, and run
+command; they do not duplicate the application source list or object rules.
+
+Do not create more folders before they solve a problem. The important habit is
+to keep source, platform build rules, and generated files recognizable. The
+example keeps every output under a platform/architecture/configuration path,
+so a Windows object can never be mistaken for a Linux object.
+
+Put related data in one application-state structure instead of starting with
+many unrelated globals. Keep model values (such as a counter or open document)
+separate from SDL handles (window, renderer, textures). If the renderer is
+recreated after a device reset, the application data should survive even
+though textures must be rebuilt.
+
+Keep rendering on the main thread. A worker can load or decode a file, then
+hand immutable results to the main thread through a queue. Define who owns and
+frees each result if the user closes the view before the work finishes.
+
+```c
+#include <stdbool.h>
+#include <SDL3/SDL.h>
+
+typedef struct {
+    SDL_Window *window;
+    SDL_Renderer *renderer;
+    int counter;       /* application data */
+    bool dirty;
+} App;
+```
+
+As the program grows, move model operations into ordinary C functions that do
+not need a window; those functions can be tested without starting SDL.
 
 ## Screen sizes and pixel density
 
 Do not assume that a window has the same size forever. Handle resize events
-such as `SDL_EVENT_WINDOW_RESIZED` and `SDL_EVENT_WINDOW_PIXEL_SIZE_CHANGED`,
-then update layout and render targets as needed.
+such as `SDL_EVENT_WINDOW_RESIZED`, `SDL_EVENT_WINDOW_PIXEL_SIZE_CHANGED`, and
+`SDL_EVENT_WINDOW_DISPLAY_SCALE_CHANGED`, then update layout, text metrics, and
+render targets as needed.
 
-On a high-density display, a window may be measured in logical units while the
-renderer draws to more pixels. SDL3 provides `SDL_GetRenderOutputSize` for the
-renderer output size. For a UI designed around a fixed logical resolution,
-look at `SDL_SetRenderLogicalPresentation`; for a game world, you may instead
-choose to scale the camera or viewport yourself.
+Three measurements describe different things:
+
+1. **Window size** is the OS-facing size, queried with `SDL_GetWindowSize`.
+2. **Renderer output size** is the drawable pixel size, queried with
+   `SDL_GetRenderOutputSize`.
+3. **Display scale** describes how large the user expects content to appear,
+   queried per window with `SDL_GetWindowDisplayScale`.
+
+`SDL_GetWindowPixelDensity` is useful when reasoning about window pixels versus
+drawable pixels. Do not multiply every scale value together blindly; query the
+values and choose one coordinate system for layout and hit-testing.
+
+```c
+int window_w, window_h, output_w, output_h;
+SDL_GetWindowSize(window, &window_w, &window_h);
+SDL_GetRenderOutputSize(renderer, &output_w, &output_h);
+float density = SDL_GetWindowPixelDensity(window);
+float display_scale = SDL_GetWindowDisplayScale(window);
+```
+
+For a fixed logical canvas, configure `SDL_SetRenderLogicalPresentation` and
+convert pointer events with `SDL_ConvertEventToRenderCoordinates` before
+testing them against rectangles in that logical space. For an adaptive UI,
+use the renderer output size to recalculate the layout.
 
 When creating a window that should use a high-density display, SDL3's flag is
 `SDL_WINDOW_HIGH_PIXEL_DENSITY`. Do not copy the old SDL2
 `SDL_WINDOW_ALLOW_HIGHDPI` spelling into new SDL3 code.
+
+Test the scale behavior rather than assuming one monitor:
+
+| Test | What to verify |
+| --- | --- |
+| 1920x1080 at 100% | baseline control size and hit-testing |
+| 3840x2160 at 100% | more available space without automatically enlarging controls |
+| 150% or 200% scale | controls and text remain readable; input still hits the drawn target |
+| Move between mixed-scale displays | refresh layout and font metrics without losing focus or selection |
 
 ## Files that travel and files that belong to the user
 
@@ -58,13 +124,22 @@ An asset that ships with the game is not the same as a save file. Do not assume
 the working directory is the folder containing the executable, or that an
 application can write beside its executable.
 
-- Use `SDL_GetBasePath()` to locate files shipped beside the application. Check
-  the returned pointer and release it with `SDL_free()`.
-- Use `SDL_GetPrefPath(org, app)` for per-user writable data. It creates a
-  platform-appropriate preference directory; release the returned pointer
-  with `SDL_free()`.
+- `SDL_GetBasePath()` returns a borrowed `const char *` for files shipped beside
+  the application. Do not modify or free it.
+- `SDL_GetPrefPath(org, app)` returns an allocated writable per-user path.
+  Release that returned pointer with `SDL_free()`.
 - Keep asset paths and save paths separate. A packaged application may store
   its assets in a read-only bundle.
+
+```c
+const char *assets = SDL_GetBasePath(); /* borrowed; do not SDL_free */
+char *saves = SDL_GetPrefPath("Example", "FieldGuide"); /* owned */
+if (!assets) SDL_Log("SDL_GetBasePath: %s", SDL_GetError());
+if (saves) {
+    /* Read or write files under saves. */
+    SDL_free(saves);
+}
+```
 
 Browser builds need extra care: the in-memory file system is not automatically
 the same thing as permanent browser storage. If users must keep progress,
@@ -82,6 +157,24 @@ Touch can produce mouse-like events as well as SDL touch events. Decide which
 event path your UI uses so a single tap does not trigger an action twice.
 Test both event types on a real touch device; desktop mouse simulation cannot
 prove that the on-screen keyboard or gestures behave correctly.
+
+When a text editor is active, give the platform the caret rectangle with
+`SDL_SetTextInputArea(window, &rect, cursor)`. That rectangle and cursor offset
+use window coordinates, not renderer coordinates. Recompute them after the
+editor moves or scrolls so an input method can position its suggestions near
+the caret. Query `SDL_GetWindowSafeArea()` for notches and system UI; keyboard
+avoidance is a separate layout problem. On phones, measure whether the
+platform resizes or pans the app before applying your own offset, or the
+content may move twice.
+
+## Audio is an optional device
+
+Do not assume that an audio device is always available. SDL3 audio streams can
+convert application samples to the device's format and queue data; check each
+open/write result and resume a newly opened stream when it is ready. Keep file
+I/O, allocations, and network work out of audio callbacks. On mobile, pause or
+resume deliberately with the app lifecycle. In browsers, sound commonly needs
+to begin after a user gesture.
 
 ## Windows, mobile, and browser windows
 
@@ -104,4 +197,7 @@ do not expect a texture handle to remain valid forever.
 Change the starter app so its panel remains centered and keeps the same
 proportions at several window sizes. Then add one persistent setting under
 `SDL_GetPrefPath()` and make sure your asset loading does not depend on which
-directory the user launched the program from.
+directory the user launched the program from. In
+`examples/portable-make/`, add a second application source file, rebuild, and
+inspect `build/linux/<architecture>/debug/` to see its separate object and
+dependency files.
