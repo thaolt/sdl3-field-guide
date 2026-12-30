@@ -1,10 +1,13 @@
 ---
-layout: default
-title: SDL3 Field Guide
+layout: chapter
+title: Build SDL3 applications that travel
+overline: Start here
+lede: A beginner-first, hands-on course for building cross-platform applications in C with SDL3 and GNU Make.
+nav_label: Welcome
+nav_group: Start here
+nav_order: 0
 permalink: /
 ---
-
-# Build SDL3 applications that travel
 
 SDL3 gives a C program a common way to open windows, draw graphics, read input,
 and reach platform features. The C code can stay mostly the same, but each
