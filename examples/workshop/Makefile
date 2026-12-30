@@ -8,9 +8,33 @@ CC ?= cc
 PKG_CONFIG ?= pkg-config
 EMCC ?= emcc
 EXE ?=
-BUILD := build/$(STAGE)
+TOOLCHAIN ?= $(notdir $(lastword $(CC)))
+
+HOST_OS := $(shell uname -s 2>/dev/null)
+ifeq ($(HOST_OS),Linux)
+HOST_PLATFORM := linux
+else ifeq ($(HOST_OS),Darwin)
+HOST_PLATFORM := macos
+else ifneq (,$(filter MINGW% MSYS% CYGWIN%,$(HOST_OS)))
+HOST_PLATFORM := windows
+else
+HOST_PLATFORM := native
+endif
+
+PLATFORM ?= $(HOST_PLATFORM)
+ARCH ?= $(shell uname -m)
+CONFIG ?= debug
+ifeq ($(CONFIG),debug)
+CFLAGS ?= -O0 -g
+else ifeq ($(CONFIG),release)
+CFLAGS ?= -O2 -DNDEBUG
+else
+$(error Unknown CONFIG '$(CONFIG)'; choose debug or release)
+endif
+
+BUILD_DIR ?= build/$(PLATFORM)/$(TOOLCHAIN)/$(ARCH)/$(CONFIG)/$(STAGE)
 SOURCES := $(wildcard $(STAGE)/*.c)
-OBJECTS := $(patsubst $(STAGE)/%.c,$(BUILD)/%.o,$(SOURCES))
+OBJECTS := $(patsubst $(STAGE)/%.c,$(BUILD_DIR)/%.o,$(SOURCES))
 SDL_CFLAGS = $(shell $(PKG_CONFIG) --cflags sdl3)
 SDL_LIBS = $(shell $(PKG_CONFIG) --libs sdl3)
 WARNINGS := -std=c17 -Wall -Wextra -Wpedantic
@@ -18,19 +42,19 @@ WARNINGS := -std=c17 -Wall -Wextra -Wpedantic
 .DEFAULT_GOAL := all
 .PHONY: all run clean web test android-package android-install
 
-all: $(BUILD)/color-counter$(EXE)
+all: $(BUILD_DIR)/color-counter$(EXE)
 
-$(BUILD)/color-counter$(EXE): $(OBJECTS)
+$(BUILD_DIR)/color-counter$(EXE): $(OBJECTS)
 	$(CC) $(LDFLAGS) $^ $(SDL_LIBS) $(LDLIBS) -o $@
 
-$(BUILD)/%.o: $(STAGE)/%.c
+$(BUILD_DIR)/%.o: $(STAGE)/%.c
 	@mkdir -p $(@D)
 	$(CC) $(CPPFLAGS) $(SDL_CFLAGS) $(CFLAGS) $(WARNINGS) -MMD -MP -c $< -o $@
 
 -include $(OBJECTS:.o=.d)
 
 run: all
-	$(BUILD)/color-counter$(EXE)
+	$(BUILD_DIR)/color-counter$(EXE)
 
 # Web and mobile use the final lesson's shared sources.
 web:

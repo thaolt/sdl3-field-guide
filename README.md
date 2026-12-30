@@ -25,21 +25,28 @@ The complete multi-file Makefile example is in
 
 ## Preview locally
 
-Use the `jekyll` command already available on your machine. This repository
-does not require Bundler or a Ruby Gemfile. If the local implementation
-resolves the configured remote theme, preview with:
+Use the `jekyll` command already available on your machine. The local helper
+also needs Python 3 for its small HTTP server. This repository does not require
+Bundler or a Ruby Gemfile. The Go-based CLI used here does not resolve
+`remote_theme`, so it needs a local copy of the theme. Clone it once if
+`build/jekyll-document-theme/` is not already present:
 
 ```sh
-jekyll build
-jekyll serve
+mkdir -p build
+git clone https://github.com/thaolt/jekyll-document-theme.git build/jekyll-document-theme
 ```
 
-Open the local URL printed by `jekyll serve`. This environment's Go-based
-`jekyll` command currently does not resolve `remote_theme`, so a plain build
-reports that the `chapter` layout is missing. GitHub Pages resolves the theme
-through its remote-theme plugin. For an identical local preview, use a local
-theme copy supported by the Go CLI or preview the GitHub Pages deployment; no
-Ruby installation is part of this project.
+Then launch the local preview:
+
+```sh
+./scripts/preview-local.sh
+```
+
+The helper merges theme and project includes, copies the theme's static
+assets, and serves a rendered snapshot at `http://127.0.0.1:8000/`. Rerun it
+after editing content to refresh the snapshot. Press Ctrl-C to stop it; its
+temporary build files are removed on exit. Set `PORT=8001` to use another
+port. GitHub Pages continues to use the configured remote theme.
 
 ## Publish with GitHub Pages
 
@@ -53,12 +60,12 @@ rename the repository, update `baseurl` in `_config.yaml` to `/<new-repository-n
 
 ## Licensing
 
-The original handbook prose, tables, and diagrams use CC BY 4.0. The runnable
-C examples, Makefiles, and code or command snippets use the MIT License.
+The original handbook prose, tables, diagrams, and illustrations use CC BY
+4.0. The runnable C examples, Makefiles, and code or command snippets use the
+MIT License.
 `LICENSES.md` explains the scope, including how mixed Markdown files are
 covered. The remote theme, SDL3, Emscripten, and other dependencies keep their
 own licenses.
-
 
 ## Update the workshop listings
 

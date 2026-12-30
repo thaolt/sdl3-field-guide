@@ -26,10 +26,9 @@ persistent browser storage, so a reload can reset the color. See the
 reference below for persistence options. The browser build needs verification
 with an activated SDK.
 
-<details markdown="1">
-<summary>Platform reference</summary>
+## Platform reference
 
-## What the browser build contains
+### What the browser build contains
 
 WebAssembly (often shortened to Wasm) is a compact program format that modern
 browsers can run. Emscripten provides the compiler and connects SDL3 to browser
@@ -85,7 +84,7 @@ size and runtime overhead. Prefer SDL callbacks and asynchronous platform APIs
 for new browser work; never block the browser main thread with network access,
 sleeps, or a private infinite loop.
 
-## Serve over HTTP
+### Serve over HTTP
 
 Do not open the generated `.html` file directly with `file://`. Browsers apply
 security rules to locally opened files, and Wasm loading can fail even though
@@ -107,7 +106,7 @@ not publish the lesson to the handbook site. To host your own browser app,
 deploy the generated HTML, JavaScript, and Wasm files as a separate static
 site.
 
-## Browser-specific details
+### Browser-specific details
 
 - **Canvas sizing:** The canvas is the browser's window. Create it with the
   rendering context your app expects, and test resizing at both 100% and
@@ -126,7 +125,7 @@ site.
   reload, and the developer console. A desktop browser at one zoom level is
   not enough coverage.
 
-## Optional advanced topic: persistent browser saves
+### Optional advanced topic: persistent browser saves
 
 Skip this section for the first browser build. Emscripten's in-memory file
 system keeps files in RAM; **IDBFS** is a filesystem backed by the browser's
@@ -170,7 +169,7 @@ The official
 [SDL3 Emscripten notes](https://wiki.libsdl.org/SDL3/README-emscripten) explain
 the SDL-side automount option and its requirements.
 
-## Try it yourself
+### Try it yourself
 
 Serve the lesson output locally and compare it with the desktop build. Verify
 that the canvas resizes and event handling works while the browser tab is
@@ -181,5 +180,3 @@ Read the current
 [SDL3 Emscripten notes](https://github.com/libsdl-org/SDL/blob/main/docs/README-emscripten.md)
 and Emscripten documentation for the compiler options supported by your
 installed SDK.
-
-</details>

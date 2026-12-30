@@ -35,10 +35,9 @@ second platform and record any differences.
 
 The reference below provides a release checklist and common failure messages.
 
-<details markdown="1">
-<summary>Platform reference</summary>
+## Platform reference
 
-## A build is only one kind of evidence
+### A build is only one kind of evidence
 
 There are several separate questions:
 
@@ -51,7 +50,7 @@ There are several separate questions:
 
 A green compiler exit code answers only the first few questions.
 
-## Record the version and the evidence
+### Record the version and the evidence
 
 The runnable examples use SDL3 APIs available since SDL 3.2.0 and were built
 locally against SDL 3.4.22. The desktop examples were built and smoke-tested
@@ -64,7 +63,7 @@ Pin an exact SDL release or source revision for a release build. Android's SDL
 Java activity and native `libSDL3.so` should use compatible revisions. Also
 record the compiler, SDK/NDK version, architecture, and artifact tested.
 
-## Keep a small test matrix
+### Keep a small test matrix
 
 For every platform you claim to support, write down the machine and checks you
 used. A useful first matrix is:
@@ -93,7 +92,7 @@ to the beginning. This is a concrete first example of testing application
 logic separately from platform code; the test source itself is not needed to
 understand the idea.
 
-## Make the build repeatable
+### Make the build repeatable
 
 - Put every generated object, dependency file, executable, and package under a
   build directory.
@@ -108,7 +107,7 @@ understand the idea.
   personal files, or source assets inside a folder that the clean target removes.
 - Test a clean rebuild after changing compilers or platform flags.
 
-## Troubleshoot from the first failure
+### Troubleshoot from the first failure
 
 | Symptom | First thing to check |
 | --- | --- |
@@ -124,7 +123,7 @@ Change one cause at a time and rebuild the affected target. Avoid copying a
 desktop build directory into a mobile or browser build; the object files are
 not interchangeable.
 
-## Capstone lab
+### Capstone lab
 
 Extend the starter into a tiny color-and-counter application:
 
@@ -138,5 +137,3 @@ Extend the starter into a tiny color-and-counter application:
 You now have a repeatable path from a C source file to a platform-specific SDL3
 application. Keep the shared code simple, let each platform's official SDK do
 its part, and verify the experience where people will use it.
-
-</details>

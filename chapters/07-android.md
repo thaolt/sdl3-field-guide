@@ -47,10 +47,9 @@ The project generation was checked on Linux. An Android SDK build and device
 run still need verification on your machine. The reference below explains
 the pieces of the package.
 
-<details markdown="1">
-<summary>Platform reference</summary>
+## Platform reference
 
-## Android is an app package, not a desktop executable
+### Android is an app package, not a desktop executable
 
 Android uses a native C library for the application code, but users install an
 APK (the installable app package) or an AAB (Android App Bundle, the package
@@ -88,7 +87,7 @@ activity to native C code. The glue and SDL native library must come from
 compatible SDL3 revisions. Start from SDL's current Android project rather
 than writing a custom activity and JNI bridge from scratch.
 
-## Build in separate steps
+### Build in separate steps
 
 A maintainable Make-based Android build has targets with clear jobs. These
 names are examples only; the repository's `examples/portable-make/` does not
@@ -166,7 +165,7 @@ If more than one device is listed, select the intended one with `adb -s
 DEVICE_ID ...` or the corresponding Make variable. Use `adb logcat` to inspect
 startup failures and SDL log output.
 
-## Design for the phone
+### Design for the phone
 
 - Handle touch as a first-class input. Small buttons that work with a mouse
   can be difficult to tap.
@@ -185,7 +184,7 @@ startup failures and SDL log output.
   permissions only when a feature needs them; do not copy broad permissions
   from a template.
 
-## Verify a package, not just a compile
+### Verify a package, not just a compile
 
 Run the APK on at least one real device if possible. Check touch, rotation,
 keyboard composition, app pause/resume, and the ABI used by the device. An
@@ -197,5 +196,3 @@ simulator's hardware keyboard does not test IME composition.
 See the official
 [SDL Android build notes](https://github.com/libsdl-org/SDL/blob/main/docs/README-android.md)
 for the current SDL3 project template and SDK requirements.
-
-</details>

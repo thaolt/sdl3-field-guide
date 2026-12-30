@@ -19,17 +19,18 @@ make -C examples/workshop run STAGE=05-layout
 
 Use `gmake` on macOS if needed. Click the button, resize the window and
 restart the app. The selected color should be restored. The executable is
-under `examples/workshop/build/05-layout/`. On Linux, use `ldd` on it to
-inspect runtime dependencies. On macOS, use `otool -L`.
+under
+`examples/workshop/build/<platform>/<toolchain>/<architecture>/debug/05-layout/`.
+The platform is detected from the host by default. On Linux, use `ldd` on the
+executable to inspect runtime dependencies. On macOS, use `otool -L`.
 
 **Try it** Launch from a different working directory using the executable's
 absolute path. The saved setting should still be found. The reference below
 covers packaging and the separate portable-make example.
 
-<details markdown="1">
-<summary>Platform reference</summary>
+## Platform reference
 
-## Linux: compile against the installed SDL3 package
+### Linux: compile against the installed SDL3 package
 
 Install GNU Make, a C compiler, `pkg-config`, and the SDL3 development files.
 On Fedora:
@@ -68,7 +69,7 @@ releases may use system libraries that older releases do not have. Test the
 staged package on a clean machine that does not already have your development
 libraries installed.
 
-## macOS: use GNU Make by its installed name
+### macOS: use GNU Make by its installed name
 
 Install Xcode Command Line Tools for the compiler and linker, then install SDL3
 and `pkg-config`:
@@ -130,7 +131,7 @@ include the same architectures. Sign nested libraries before the app.
 **Notarization** is Apple's automated security check for downloadable Mac
 apps; it helps Gatekeeper accept the app on another person's computer.
 
-## Package and test on the actual desktop
+### Package and test on the actual desktop
 
 For a local learning app, running the executable is enough. A release may need
 an app bundle, icons, metadata, signing, or notarization. Those steps are
@@ -149,5 +150,3 @@ When a desktop build fails:
 Try resizing on both operating systems and, on macOS, check the result on a
 Retina display. A build on one desktop is not proof that the other desktop's
 runtime and packaging are correct.
-
-</details>

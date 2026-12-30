@@ -38,6 +38,16 @@ The logical presentation uses an 800 by 450 canvas. SDL scales it to the
 window and adds bars when needed. This makes the drawing and hit test use
 the same coordinates even after resizing.
 
+The keyboard event changes app state; the next frame reads that state:
+
+```c
+if (event->type == SDL_EVENT_KEY_DOWN && !event->key.repeat &&
+    event->key.key == SDLK_SPACE) {
+    increment(app);
+}
+```
+
+The full source also shows pointer-coordinate conversion and the button hit test.
 {% include workshop/02-button.md %}
 
 ## Try it and check your result
@@ -83,11 +93,8 @@ Keep rendering on the main thread. Events pushed from another thread can
 cause the event callback to run concurrently, so protect shared state if
 you add worker threads.
 
-<details markdown="1">
-<summary>Checkpoint answers</summary>
+### Checkpoint answer
 
 The event changes the color index in the app state. Drawing reads that index
 to select a color. Coordinate conversion accounts for the logical canvas
 being scaled or letterboxed inside the window.
-
-</details>

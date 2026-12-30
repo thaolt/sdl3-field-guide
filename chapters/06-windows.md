@@ -18,22 +18,25 @@ enter the guide checkout. Use GNU Make from that terminal.
 pacman -S --needed make mingw-w64-ucrt-x86_64-gcc \
     mingw-w64-ucrt-x86_64-pkgconf mingw-w64-ucrt-x86_64-SDL3
 pkg-config --modversion sdl3
-make -C examples/workshop run STAGE=05-layout EXE=.exe CC=gcc
+make -C examples/workshop run STAGE=05-layout PLATFORM=windows \
+    ARCH=x86_64 CONFIG=debug EXE=.exe CC=gcc
+cp /ucrt64/bin/SDL3.dll \
+    examples/workshop/build/windows/gcc/x86_64/debug/05-layout/
 ```
 
-The workshop Makefile uses the `EXE` suffix when supplied. Copy the SDL3 DLL
-from the matching UCRT64 installation beside the executable for a standalone
-test. Inspect other runtime dependencies before distributing it. The native
-Windows route below also explains the separate cross-compilation example.
+The `PLATFORM` value separates this output from Linux and macOS; `CC` and
+`pkg-config` still select the actual compiler and SDL3 package. The copy
+command stages SDL3 beside the executable for a standalone test. Inspect
+other runtime dependencies before distributing it. The native Windows route
+below also explains the separate cross-compilation example.
 
-<details markdown="1">
-<summary>Platform reference</summary>
+## Platform reference
 
 This page shows two separate host setups: MSYS2 on Windows uses `pacman`;
 cross-compiling from Fedora Linux uses `dnf`. Choose the instructions for the
 computer that will run Make; do not mix the package commands.
 
-## Build on Windows with MSYS2
+### Build on Windows with MSYS2
 
 This path is for a Windows computer. Open the **UCRT64** terminal installed by
 MSYS2, then use MSYS2's `pacman` package manager to install a matching
@@ -51,7 +54,7 @@ make -C examples/hello-sdl3 -j8 run PLATFORM=windows EXE=.exe
 Keep the compiler, headers, libraries, and DLLs in the same MSYS2 environment.
 Do not mix UCRT64 files with MINGW64 or MSVC libraries.
 
-## Cross-compile from Fedora Linux
+### Cross-compile from Fedora Linux
 
 This separate path is for a Fedora Linux computer that will produce a Windows
 executable. The compiler must target Windows; it does not turn a Linux
@@ -95,7 +98,7 @@ The result is `examples/portable-make/build/windows/x86_64/debug/portable-demo.e
 with `SDL3.dll` in the same directory. The platform and architecture settings
 keep Windows object files separate from Linux ones.
 
-## Include the runtime DLLs
+### Include the runtime DLLs
 
 SDL3 on Windows is commonly delivered as `SDL3.dll`. A target machine needs
 that DLL beside the executable or in a directory on its DLL search path. Some
@@ -124,7 +127,7 @@ An executable that starts on the developer's machine may still be missing a
 DLL because the development environment already has it on `PATH`. Test a
 folder containing only the files you intend to distribute.
 
-## Test honestly
+### Test honestly
 
 Wine can catch some startup and rendering problems during a Linux-hosted
 development cycle. It does not replace a run on Windows: graphics drivers,
@@ -134,5 +137,3 @@ Use GNU Make for the build, keep the `.exe` and required DLLs together, and
 test a native Windows machine before calling the release ready. If you
 cross-compile, keep SDL3 headers, libraries, compiler, and `pkg-config` metadata
 from the same Windows target package.
-
-</details>

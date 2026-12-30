@@ -6,8 +6,11 @@ is a complete stage. Commands below run from the guide repository root.
 ## Desktop
 
 Install a C compiler, GNU Make, pkg-config and SDL3 development files
-(SDL 3.2 or later). Use `gmake` if needed on macOS. On Windows use the
-MSYS2 UCRT64 terminal and pass `EXE=.exe`.
+(SDL 3.2 or later). The Makefile detects Linux, macOS and MSYS2 hosts and puts
+outputs under
+`build/<platform>/<toolchain>/<architecture>/<configuration>/<stage>/`.
+Use `gmake` if needed on macOS. On Windows use the MSYS2 UCRT64 terminal and
+add `PLATFORM=windows ARCH=x86_64 EXE=.exe CC=gcc` to the desktop commands.
 
 ```sh
 pkg-config --modversion sdl3
@@ -50,16 +53,42 @@ text is intentionally small and ASCII-oriented.
 
 ## Verification
 
-`make -C examples/workshop test` runs the pure C model test. On Linux,
-`make -C examples/workshop test-ui` runs a headless SDL dummy-driver smoke
-test with an isolated settings directory. It checks event handling, drawing
-and saving across a restart.
+Verification on the current Linux host used GCC 16.2.1 for both host `cc` and
+`x86_64-w64-mingw32-gcc`, and SDL3 3.4.22 from native and MinGW `pkg-config`
+installations. These commands were run from the guide repository root:
 
-Linux compilation and headless tests were checked against SDL 3.4.22.
-Android project generation was checked with that source release. The Android
-SDK build, iOS project, Windows and macOS builds, and browser build require
-verification on their respective platforms. Test on real devices before
-shipping.
+```sh
+for stage in 01-window 02-button 03-model 04-save 05-layout; do
+    make -C examples/workshop -j8 STAGE="$stage"
+done
+make -C examples/workshop -j8 STAGE=05-layout CONFIG=release
+make -C examples/workshop -j8 test STAGE=03-model
+make -C examples/workshop -j8 test-ui
+make -C examples/workshop -j8 STAGE=05-layout PLATFORM=windows \
+    ARCH=x86_64 CONFIG=debug EXE=.exe \
+    CC=x86_64-w64-mingw32-gcc \
+    PKG_CONFIG=x86_64-w64-mingw32-pkg-config
+file \
+    examples/workshop/build/windows/x86_64-w64-mingw32-gcc/x86_64/debug/05-layout/color-counter.exe
+x86_64-w64-mingw32-objdump -p \
+    examples/workshop/build/windows/x86_64-w64-mingw32-gcc/x86_64/debug/05-layout/color-counter.exe \
+    | grep "DLL Name"
+```
+
+The model test passed, and `test-ui` passed with SDL's dummy video driver and
+an isolated settings directory. The final Linux debug and release executables
+are at `examples/workshop/build/linux/cc/x86_64/debug/05-layout/color-counter`
+and
+`examples/workshop/build/linux/cc/x86_64/release/05-layout/color-counter`. The
+Windows cross-build produced a PE32+ x86-64 executable at
+`examples/workshop/build/windows/x86_64-w64-mingw32-gcc/x86_64/debug/05-layout/color-counter.exe`.
+Its imports include `SDL3.dll`, `KERNEL32.dll` and `msvcrt.dll`. This checks
+compilation and linkage, not a native Windows launch or DLL packaging.
+
+The Android project generator was checked with SDL 3.4.22, but the APK/device
+build remains unverified. Native Windows, macOS, iOS and browser runs also
+require their target environments; Emscripten and Xcode were not available
+here. Test on real devices before shipping.
 
 `make -C examples/workshop clean` removes this workshop's generated build
 directory, including the generated Android project. Keep source edits and

@@ -22,7 +22,18 @@ The appearance is unchanged. In this stage, `model.h` declares the counter
 and `model.c` implements its next-color rule. The test calls that rule without
 opening a window. Change the rule temporarily and run the test to see a failure.
 
-{% include workshop/03-model.md %}
+The model is an ordinary C function; it does not need SDL:
+
+```c
+void counter_next(Counter *counter)
+{
+    counter->color_index = (counter->color_index + 1u) % COLOR_COUNT;
+}
+```
+
+Optional source files: [`main.c`]({{ site.source_repository }}/blob/{{ site.source_branch }}/examples/workshop/03-model/main.c),
+[`model.c`]({{ site.source_repository }}/blob/{{ site.source_branch }}/examples/workshop/03-model/model.c),
+[`model.h`]({{ site.source_repository }}/blob/{{ site.source_branch }}/examples/workshop/03-model/model.h).
 
 ## Remember the selected color
 
@@ -38,7 +49,19 @@ remain. A missing or invalid file starts the app at color 0. The path returned
 by `SDL_GetPrefPath` is allocated and must be released with `SDL_free`.
 The app logs a save failure to the terminal.
 
-{% include workshop/04-save.md %}
+Inside `settings_save`, the write and cleanup are:
+
+```c
+bool ok = SDL_SaveFile(path, &value, 1);
+SDL_free(path);
+return ok;
+```
+
+Optional source files: [`main.c`]({{ site.source_repository }}/blob/{{ site.source_branch }}/examples/workshop/04-save/main.c),
+[`model.c`]({{ site.source_repository }}/blob/{{ site.source_branch }}/examples/workshop/04-save/model.c),
+[`model.h`]({{ site.source_repository }}/blob/{{ site.source_branch }}/examples/workshop/04-save/model.h),
+[`storage.c`]({{ site.source_repository }}/blob/{{ site.source_branch }}/examples/workshop/04-save/storage.c),
+[`storage.h`]({{ site.source_repository }}/blob/{{ site.source_branch }}/examples/workshop/04-save/storage.h).
 
 ## Resize and touch the button
 
@@ -56,7 +79,21 @@ proper font rendering and accessible controls. Pixel-relative sizing here is
 a simple demonstration. Real layouts should also account for display scale,
 safe areas and minimum touch target sizes.
 
-{% include workshop/05-layout.md %}
+The button rectangle is calculated in renderer-output coordinates:
+
+```c
+int width, height;
+if (!SDL_GetRenderOutputSize(app->renderer, &width, &height)) return false;
+float w = width * 0.6f;
+float h = height * 0.3f;
+*rect = (SDL_FRect){ (width - w) / 2.0f, (height - h) / 2.0f, w, h };
+```
+
+Optional source files: [`main.c`]({{ site.source_repository }}/blob/{{ site.source_branch }}/examples/workshop/05-layout/main.c),
+[`model.c`]({{ site.source_repository }}/blob/{{ site.source_branch }}/examples/workshop/05-layout/model.c),
+[`model.h`]({{ site.source_repository }}/blob/{{ site.source_branch }}/examples/workshop/05-layout/model.h),
+[`storage.c`]({{ site.source_repository }}/blob/{{ site.source_branch }}/examples/workshop/05-layout/storage.c),
+[`storage.h`]({{ site.source_repository }}/blob/{{ site.source_branch }}/examples/workshop/05-layout/storage.h).
 
 ## Exercise
 
@@ -67,22 +104,18 @@ app to check the saved color.
 **Checkpoint** Which data survives a renderer recreation? Why must the
 pointer and the rectangle use the same coordinate space?
 
-<details markdown="1">
-<summary>Exercise and checkpoint answers</summary>
+### Exercise and checkpoint answers
 
 Set `float w = width * 0.4f;` in the final stage. The button becomes narrower
 and the hit test follows it because both use `button_rect`. The counter is
 application state. It can survive a renderer recreation if you retain it while
 rebuilding the renderer's resources.
 
-</details>
-
 ## Further portability reference
 
-<details markdown="1">
-<summary>Display scale, files, input and lifecycle</summary>
+The following notes cover display scale, files, input and platform lifecycle.
 
-## Share the application, not every platform detail
+### Share the application, not every platform detail
 
 Most application logic can be shared: state, rules, menus, and drawing choices.
 Toolchain setup, app startup, permissions, and packaging may need platform
@@ -167,7 +200,7 @@ The local Make example keeps its color-cycle rule in plain C, separate from
 the SDL calls that draw the result. Chapter 10 shows an optional one-command
 check of this separation.
 
-## Screen sizes and pixel density
+### Screen sizes and pixel density
 
 Do not assume that a window has the same size forever. Handle resize events
 such as `SDL_EVENT_WINDOW_RESIZED`, `SDL_EVENT_WINDOW_PIXEL_SIZE_CHANGED`, and
@@ -223,7 +256,7 @@ Test the scale behavior rather than assuming one monitor:
 | 150% or 200% scale | controls and text remain readable; input still hits the drawn target |
 | Move between mixed-scale displays | refresh layout and font metrics without losing focus or selection |
 
-## Files that travel and files that belong to the user
+### Files that travel and files that belong to the user
 
 An asset that ships with the game is not the same as a save file. Do not assume
 the working directory is the folder containing the executable, or that an
@@ -251,7 +284,7 @@ the same thing as permanent browser storage. If users must keep progress,
 configure and test the Emscripten file-system persistence flow and offer an
 export or backup for important data.
 
-## Input is not one-size-fits-all
+### Input is not one-size-fits-all
 
 The same app may receive a mouse, touch, game controller, hardware keyboard,
 on-screen keyboard, or text input method. Make important actions reachable
@@ -272,7 +305,7 @@ avoidance is a separate layout problem. On phones, measure whether the
 platform resizes or pans the app before applying your own offset, or the
 content may move twice.
 
-## Optional portability note: audio
+### Optional portability note: audio
 
 Audio is outside this guide's runnable lessons, but it has platform-specific
 rules too. Do not assume that an audio device is always available. SDL3 audio
@@ -284,7 +317,7 @@ commonly needs to begin after a user gesture. See the
 [SDL3 audio documentation](https://wiki.libsdl.org/SDL3/CategoryAudio) for a
 complete audio example.
 
-## Windows, mobile, and browser windows
+### Windows, mobile, and browser windows
 
 On desktop, a user may open several windows. Window-specific events and many
 input events include a window ID; use it rather than assuming that the main
@@ -302,7 +335,7 @@ app handles `SDL_EVENT_RENDER_DEVICE_RESET` or
 `SDL_EVENT_RENDER_TARGETS_RESET`, recreate or reload the affected resources;
 do not expect a texture handle to remain valid forever.
 
-## Try it yourself
+### Try it yourself
 
 1. In `examples/hello-sdl3/`, keep the panel centered at several window sizes.
    Log the window and renderer output sizes, then compare them on a
@@ -312,5 +345,3 @@ do not expect a texture handle to remain valid forever.
    from.
 3. Trace a click from the event that changes application data to the renderer
    calls that display it. Identify which data should survive a renderer reset.
-
-</details>

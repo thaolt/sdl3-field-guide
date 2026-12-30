@@ -42,10 +42,9 @@ settings supplied by the project or command line.
 The Xcode project and commands require verification on macOS. The reference
 below explains simulator and signing concepts.
 
-<details markdown="1">
-<summary>Platform reference</summary>
+## Platform reference
 
-## The Apple toolchain runs on macOS
+### The Apple toolchain runs on macOS
 
 An iOS build needs macOS and Xcode. Xcode provides `xcrun`, the Apple C
 compiler, simulator runtimes, signing tools, and bundle utilities. An **SDK**
@@ -97,7 +96,7 @@ An SDL build made only for `iphonesimulator` cannot be linked into an
 slices, but Xcode still selects the matching SDK and architecture. Do not
 infer that a simulator success proves the physical-device build works.
 
-## Simulator and device are different checks
+### Simulator and device are different checks
 
 A simulator build is a convenient way to check layout and basic interactions.
 A device build usually needs an Apple signing identity and a **provisioning
@@ -123,7 +122,7 @@ team, bundle identifier, provisioning profile, and entitlements. An Xcode
 distribution archive is the signed package used for release; a successful
 simulator build is not one.
 
-## Keep the shared C code boring
+### Keep the shared C code boring
 
 The app can share its SDL event and rendering logic with desktop builds. Keep
 bundle metadata, signing, orientation choices, and any iOS-specific lifecycle
@@ -134,5 +133,3 @@ current SDL package, and the
 [SDL Xcode introduction](https://wiki.libsdl.org/SDL3/INTRO-xcode) walks through
 adding SDL to a small app project. Do not copy an old SDL2 Xcode project
 without checking how it starts `main`, links SDL3, and packages its framework.
-
-</details>

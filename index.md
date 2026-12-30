@@ -36,9 +36,12 @@ target you have access to.
 | Layout | `make -C examples/workshop run STAGE=05-layout` |
 
 Install SDL3 and the desktop tools in Chapter 1 before running these commands.
-On macOS you may need `gmake`. Each stage includes its complete C source in
-the chapter. The final stage is the shared source for the platform exercises.
-You can follow the desktop route first and return to mobile later.
+On macOS you may need `gmake`. On Windows, use the Chapter 6 form with
+`PLATFORM=windows ARCH=x86_64 EXE=.exe CC=gcc`. Each chapter shows the key
+idea first. The first two stages show their complete source inline; Chapter 4
+links to the multi-file source for later stages. The final stage is the shared
+source for the platform exercises. You can follow the desktop route first and
+return to mobile later.
 
 ## The portability model
 

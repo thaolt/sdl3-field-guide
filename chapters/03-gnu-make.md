@@ -60,13 +60,19 @@ Make runs the recipe when a prerequisite is newer or the target is missing.
 
 Return to the guide checkout first with `cd -`.
 
-```sh
-make -C examples/workshop run STAGE=03-model
-```
-
 The next stage has several C files. The workshop Makefile uses
 `$(wildcard $(STAGE)/*.c)` to find sources and
-`$(patsubst ...)` to map them to objects under `build/`.
+`$(patsubst ...)` to map them to objects under
+`build/<platform>/<toolchain>/<architecture>/<configuration>/<stage>/`.
+The Makefile detects the host platform and architecture; it derives the
+toolchain folder from `CC`. `PLATFORM` and `TOOLCHAIN` keep outputs separate,
+while `CC` and `PKG_CONFIG` select the compiler and SDL3 package. For
+cross-compiling, set the platform, architecture and compiler tools for the
+target. If two compiler setups use the same command name, give them different
+`TOOLCHAIN` labels; also use a new label or clean when changing compiler flags
+or SDL installations. The default configuration is `debug`; use
+`CONFIG=release` for optimized output in a separate directory.
+
 The pattern rule compiles each source separately. `$<` is the first
 prerequisite, `$@` is the target, and `$^` is the list of prerequisites.
 The `-MMD -MP` flags generate dependency files so changes to headers also
@@ -75,12 +81,15 @@ trigger recompilation.
 ```sh
 make -C examples/workshop STAGE=03-model
 make -C examples/workshop STAGE=03-model
-make -C examples/workshop -n STAGE=03-model
+make -C examples/workshop -B -n STAGE=03-model
 ```
 
-The second invocation should do no work. The `-n` option prints commands
-that would run if targets were out of date. Change `model.c` and rebuild
-to see only the affected object and executable rebuilt.
+The first command builds the model stage if it has not been built already.
+The second should do no work. `-B` asks Make to rebuild every target, while
+`-n` prints those commands without running them, so the final command shows a
+build even when the files are already up to date. Then change and save
+`03-model/model.c`, run the first command again, and observe that only the
+model object and executable are rebuilt.
 
 ## Checkpoint
 
@@ -101,12 +110,9 @@ The separate `examples/portable-make/` project demonstrates larger
 platform-specific Make fragments and a host-only model test. Start with the
 small rules above before reading its platform settings.
 
-<details markdown="1">
-<summary>Checkpoint answers</summary>
+### Checkpoint answers
 
 A changed header makes each object that includes it out of date. The generated
 `.d` files record those relationships. The linker combines object code with
 the SDL3 library references needed by the executable. `$@` names the target
 being built.
-
-</details>
